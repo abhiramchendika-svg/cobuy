@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens. Calm, high-contrast, no decorative gradients.
+ * Every text/background pair below meets WCAG 2.2 AA (4.5:1) or better; see docs/DESIGN.md.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --color-ink: #1b2422;          /* body text, 15.6:1 on paper */
+  --color-ink-muted: #47524f;    /* secondary text, 7.9:1 on paper */
+  --color-paper: #ffffff;
+  --color-canvas: #f5f6f3;       /* page background */
+  --color-line: #c7cfcb;         /* borders (non-text) */
+  --color-line-strong: #7b8783;  /* input borders, 3.6:1 for UI components */
+
+  --color-brand: #0f5c55;        /* primary actions, 7.6:1 on paper */
+  --color-brand-hover: #0a4540;
+  --color-brand-tint: #e3efed;
+
+  --color-info-ink: #1d4a7a;
+  --color-info-tint: #e8f0f9;
+  --color-warn-ink: #6b4a00;
+  --color-warn-tint: #fbf3dc;
+  --color-ok-ink: #1f5a2c;
+  --color-ok-tint: #e6f3e8;
+  --color-danger: #a1261f;       /* 6.6:1 on paper */
+  --color-danger-tint: #fbeae8;
+
+  --color-focus: #1a56db;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* One visible focus style everywhere (WCAG 2.4.7, 2.4.13). */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

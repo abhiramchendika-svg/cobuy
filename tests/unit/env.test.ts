@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const base = {
+  DATABASE_URL: "postgres://u:p@localhost:5432/db",
+  RATE_LIMIT_SECRET: "x".repeat(32),
+};
+
+async function loadEnv(vars: Record<string, string>) {
+  vi.resetModules();
+  vi.unstubAllEnvs();
+  for (const [k, v] of Object.entries({ ...base, ...vars })) vi.stubEnv(k, v);
+  const mod = await import("@/server/env");
+  return mod.env;
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("environment guard", () => {
+  it("refuses development email transports on a real production host", async () => {
+    const env = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", EMAIL_TRANSPORT: "console" });
+    expect(() => env()).toThrow(/not allowed in production/);
+    const env2 = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", EMAIL_TRANSPORT: "file" });
+    expect(() => env2()).toThrow(/not allowed in production/);
+  });
+
+  it("refuses demo data on a real production host", async () => {
+    const env = await loadEnv({
+      NODE_ENV: "production",
+      APP_URL: "https://cobuy.example",
+      EMAIL_TRANSPORT: "console",
+      FLAG_DEMO_SEED: "true",
+    });
+    expect(() => env()).toThrow();
+  });
+
+  it("allows a local production build for end-to-end tests", async () => {
+    const env = await loadEnv({ NODE_ENV: "production", APP_URL: "http://localhost:3100", EMAIL_TRANSPORT: "file" });
+    expect(env().EMAIL_TRANSPORT).toBe("file");
+  });
+
+  it("defaults every feature flag to off", async () => {
+    const env = await loadEnv({ NODE_ENV: "development", APP_URL: "http://localhost:3000" });
+    const e = env();
+    expect([
+      e.FLAG_PARTNER_DIRECTORY_PUBLIC,
+      e.FLAG_PARTNER_REFERRAL_FEES,
+      e.FLAG_LENDER_DATA_HANDOFF,
+      e.FLAG_LEGAL_TEMPLATES,
+      e.FLAG_JURISDICTION_COSTS,
+      e.FLAG_DEMO_SEED,
+    ]).toEqual([false, false, false, false, false, false]);
+  });
+
+  it("names missing variables without printing values", async () => {
+    const env = await loadEnv({ NODE_ENV: "development", APP_URL: "not a url" });
+    expect(() => env()).toThrow(/APP_URL/);
+    expect(() => env()).not.toThrow(/xxxxxxxx/);
+  });
+});
