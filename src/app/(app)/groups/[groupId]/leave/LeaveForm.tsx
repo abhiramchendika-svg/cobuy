@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/ui/ActionForm";
 import Link from "next/link";
 import { useActionState } from "react";
 import { leaveGroupAction } from "@/app/actions/groups";
@@ -12,7 +13,7 @@ export function LeaveForm({ groupId, groupName }: { groupId: string; groupName: 
   const [state, action] = useActionState<FormState, FormData>(leaveGroupAction, { status: "idle" });
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-5" noValidate>
       {state.status === "error" && (
         <Notice tone="danger" live>
           {state.message}
@@ -30,6 +31,6 @@ export function LeaveForm({ groupId, groupName }: { groupId: string; groupName: 
           Cancel
         </Link>
       </div>
-    </form>
+    </ActionForm>
   );
 }

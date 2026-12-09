@@ -53,10 +53,12 @@ test("first-run journey: sign in, accept notices, create a group, see membership
 
   await expect(page.getByRole("heading", { name: "Kondapur flat" })).toBeVisible();
   await expect(page.getByText("Hyderabad, Telangana · Private group")).toBeVisible();
+  await expect(page.getByText("Asha created the group")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("navigation", { name: "Group sections" }).getByRole("link", { name: "Members" }).click();
   const members = page.getByRole("listitem").filter({ hasText: "Asha" });
   await expect(members.first()).toContainText("(you)");
-  await expect(members.first()).toContainText("Owner");
-  await expect(page.getByText("Asha created the group")).toBeVisible();
+  await expect(members.first()).toContainText("Owner · Active");
   await expectAccessible(page);
 
   await page.getByRole("link", { name: "Account" }).click();
@@ -92,7 +94,7 @@ test("a member of one group cannot open another group's pages", async ({ browser
 
   const b = await browser.newPage();
   await signIn(b, "bob@example.com", "Bob");
-  for (const path of [groupUrl, `${groupUrl}/leave`]) {
+  for (const path of [groupUrl, ...["/leave", "/goals", "/shared", "/checklist", "/members", "/invite"].map((p) => groupUrl + p)]) {
     const res = await b.goto(path);
     expect(res?.status()).toBe(404);
     await expect(b.getByRole("heading", { name: "Page not found" })).toBeVisible();

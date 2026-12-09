@@ -62,3 +62,11 @@ export function parseRupeesToPaise(input: string): bigint | null {
   if (paise > MAX) return null;
   return paise;
 }
+
+/** For pre-filling inputs: "15,00,000" or "15,00,000.50", without the ₹ sign. */
+export function formatPaiseForInput(paise: bigint | null): string {
+  if (paise === null) return "";
+  const rupees = groupIndian((paise / 100n).toString());
+  const rem = paise % 100n;
+  return rem === 0n ? rupees : `${rupees}.${rem.toString().padStart(2, "0")}`;
+}

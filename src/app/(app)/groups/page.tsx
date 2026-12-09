@@ -6,6 +6,7 @@ import { Notice } from "@/components/ui/Notice";
 import { requireUser } from "@/server/auth/session";
 import { listMyGroups } from "@/server/groups";
 import { formatDateIST } from "@/lib/dates";
+import { PendingInviteResume } from "@/components/PendingInviteResume";
 
 export const metadata: Metadata = { title: "Your groups" };
 
@@ -15,6 +16,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
   const params = await searchParams;
   return (
     <div className="flex flex-col gap-4">
+      <PendingInviteResume />
       <PageHeader title="Your groups" lead="Each group is private to the people in it." />
       {params.left === "1" && <Notice tone="ok" live>You’ve left the group.</Notice>}
       {groups.length === 0 ? (
@@ -22,8 +24,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/groups">)
           <div className="flex flex-col gap-4">
             <h2 className="text-lg font-semibold text-ink">Start your first group</h2>
             <p className="text-base leading-7 text-ink-muted">
-              Create a group for the people you’re thinking of buying with. You’ll be able to invite them once the group
-              exists.
+              Create a group for the people you’re thinking of buying with, then invite them. If someone invited you, open the link they sent.
             </p>
             <div>
               <ButtonLink href="/groups/new">Create a group</ButtonLink>

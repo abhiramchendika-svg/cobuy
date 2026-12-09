@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/ui/ActionForm";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { verifySignIn, type VerifyState } from "@/app/actions/auth";
@@ -38,7 +39,7 @@ export function VerifyForm() {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       {state.status === "error" && (
         <Notice tone="danger" live>
           {state.message}{" "}
@@ -52,6 +53,6 @@ export function VerifyForm() {
       <div>
         <SubmitButton pendingLabel="Signing in…">Continue signing in</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

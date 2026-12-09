@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/ui/ActionForm";
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestDeletionAction } from "@/app/actions/account";
@@ -12,7 +13,7 @@ export function DeleteForm() {
   const [state, action] = useActionState<FormState, FormData>(requestDeletionAction, { status: "idle" });
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-5" noValidate>
       {state.status === "error" && (
         <Notice tone="danger" live>
           {state.message}
@@ -29,6 +30,6 @@ export function DeleteForm() {
           Cancel
         </Link>
       </div>
-    </form>
+    </ActionForm>
   );
 }

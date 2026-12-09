@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
+import { useActionFormPending } from "./ActionForm";
 import type { ComponentProps, ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "danger" | "quiet";
@@ -40,7 +41,9 @@ export function SubmitButton({
   variant?: Variant;
   className?: string;
 }) {
-  const { pending } = useFormStatus();
+  const formStatus = useFormStatus();
+  const actionFormPending = useActionFormPending();
+  const pending = actionFormPending ?? formStatus.pending;
   return (
     <button type="submit" disabled={pending} aria-disabled={pending} className={buttonClass(variant, className)}>
       {pending ? pendingLabel : children}

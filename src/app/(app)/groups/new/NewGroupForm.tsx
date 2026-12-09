@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/ui/ActionForm";
 import { useActionState } from "react";
 import { createGroupAction } from "@/app/actions/groups";
 import type { FormState } from "@/app/actions/auth";
@@ -17,7 +18,7 @@ export function NewGroupForm({
   const [state, action] = useActionState<FormState, FormData>(createGroupAction, { status: "idle" });
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-5" noValidate>
       {state.status === "error" && (
         <Notice tone="danger" live>
           {state.message}
@@ -49,6 +50,6 @@ export function NewGroupForm({
       <div>
         <SubmitButton pendingLabel="Creating…">Create group</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

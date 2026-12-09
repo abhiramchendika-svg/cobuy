@@ -12,7 +12,7 @@ export const appRole = postgres(process.env.DATABASE_URL!, { max: 2, onnotice: (
 
 export async function resetDb() {
   await owner`TRUNCATE users, login_tokens, sessions, rate_limit_hits, groups, memberships,
-              consents, audit_events, idempotency_keys RESTART IDENTITY CASCADE`;
+              consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states RESTART IDENTITY CASCADE`;
 }
 
 export async function makeUser(email: string, displayName = email.split("@")[0]): Promise<string> {

@@ -10,7 +10,7 @@ const OWNER_URL = process.env.TEST_OWNER_DATABASE_URL ?? "postgres://cobuy_owner
 export async function resetAll() {
   const sql = postgres(OWNER_URL, { max: 1, onnotice: () => {} });
   await sql`TRUNCATE users, login_tokens, sessions, rate_limit_hits, groups, memberships,
-            consents, audit_events, idempotency_keys RESTART IDENTITY CASCADE`;
+            consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states RESTART IDENTITY CASCADE`;
   await sql.end();
   await rm(OUTBOX, { recursive: true, force: true });
 }
@@ -38,6 +38,9 @@ export async function expectAccessible(page: Page) {
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
+  // Reflow (WCAG 1.4.10): the page itself must never scroll sideways.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, "page scrolls horizontally").toBeLessThanOrEqual(0);
 }
 
 export async function signIn(page: Page, email: string, name?: string) {
@@ -56,4 +59,10 @@ export async function signIn(page: Page, email: string, name?: string) {
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await expect(page).toHaveURL(/\/groups$/);
+}
+
+/** A page in its own context, so each person has separate cookies (and axe can run). */
+export async function freshPage(browser: import("@playwright/test").Browser) {
+  const context = await browser.newContext();
+  return context.newPage();
 }

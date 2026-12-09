@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/ui/ActionForm";
 import Link from "next/link";
 import { useActionState } from "react";
 import { completeWelcome, type FormState } from "@/app/actions/auth";
@@ -11,7 +12,7 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
   const [state, action] = useActionState<FormState, FormData>(completeWelcome, { status: "idle" });
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-5" noValidate>
       {state.status === "error" && (
         <Notice tone="danger" live>
           {state.message}
@@ -28,7 +29,7 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
         required
         error={errors.displayName}
       />
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex min-w-0 flex-col gap-3">
         <legend className="mb-2 text-base font-semibold text-ink">Before you continue</legend>
         <Checkbox id="acceptTerms" name="acceptTerms" error={errors.acceptTerms}>
           I accept the{" "}
@@ -48,6 +49,6 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
       <div>
         <SubmitButton pendingLabel="Saving…">Continue</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

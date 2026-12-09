@@ -1,49 +1,80 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Card, PageHeader, PlanningToolNote } from "@/components/ui/Card";
-import { requireUser } from "@/server/auth/session";
-import { getGroup, listGroupActivity, listMembers } from "@/server/groups";
-import { uuidSchema } from "@/lib/validation";
-import { formatDateIST, formatDateTimeIST } from "@/lib/dates";
+import { Notice } from "@/components/ui/Notice";
+import { GroupNav } from "@/components/GroupNav";
+import { loadGroupPage } from "@/server/group-page";
+import { listGroupActivity, listMembers } from "@/server/groups";
+import { getChecklist } from "@/server/checklist";
+import { getMyProfile } from "@/server/profiles";
+import { formatDateTimeIST } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Group" };
 
 const ACTIVITY_LABELS: Record<string, string> = {
   "group.create": "created the group",
   "group.leave": "left the group",
+  "invitation.create": "created an invitation",
+  "invitation.revoke": "cancelled an invitation",
+  "invitation.accept": "joined the group",
+  "member.make_owner": "made someone an owner",
+  "member.make_member": "changed an owner to member",
+  "member.remove": "removed a member",
+  "profile.update": "updated their goals",
+  "checklist.update": "updated the checklist",
+  "consent.grant": "accepted the group notice",
 };
 
-export default async function GroupPage({ params }: PageProps<"/groups/[groupId]">) {
-  const user = await requireUser();
-  const { groupId } = await params;
-  if (!uuidSchema.safeParse(groupId).success) notFound();
-  const group = await getGroup(user.id, groupId);
-  // Same response for "does not exist" and "not yours", so ids can’t be probed.
-  if (!group) notFound();
-  const [members, activity] = await Promise.all([listMembers(user.id, groupId), listGroupActivity(user.id, groupId)]);
+export default async function GroupPage({ params, searchParams }: PageProps<"/groups/[groupId]">) {
+  const { user, group } = await loadGroupPage(params);
+  const sp = await searchParams;
+  const [members, activity, checklist, myProfile] = await Promise.all([
+    listMembers(user.id, group.id),
+    listGroupActivity(user.id, group.id, 10),
+    getChecklist(user.id, group.id),
+    getMyProfile(user.id, group.id),
+  ]);
   const active = (members ?? []).filter((m) => m.status === "active");
+  const agreed = (checklist ?? []).filter((i) => i.status === "agreed" || i.status === "not_applicable").length;
+  const total = checklist?.length ?? 0;
+  const hasGoals = !!myProfile && Object.entries(myProfile).some(([k, v]) => k !== "sharedFields" && v !== null);
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={group.name} lead={`${group.city}, ${group.stateName} · Private group`} />
+      <GroupNav groupId={group.id} groupName={group.name} current="" />
+      <PageHeader title={group.name} lead={`${group.city}, ${group.stateName} · Private group · ${active.length} of 6 people`} />
+      {sp.joined === "1" && (
+        <Notice tone="ok" live>
+          You’ve joined {group.name}. Your goals start private; you choose what to share.
+        </Notice>
+      )}
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Members</h2>
-        <ul className="divide-y divide-line">
-          {active.map((m) => (
-            <li key={m.userId} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
-              <span className="text-base text-ink">
-                {m.displayName ?? "Member"}
-                {m.isYou && <span className="text-ink-muted"> (you)</span>}
-              </span>
-              <span className="text-sm text-ink-muted">
-                {m.role === "owner" ? "Owner" : "Member"} · Joined {formatDateIST(m.joinedAt)}
-              </span>
+        <h2 className="mb-2 text-lg font-semibold text-ink">Next steps</h2>
+        <ol className="flex list-decimal flex-col gap-3 pl-5 text-base leading-7 text-ink">
+          <li>
+            <Link href={`/groups/${group.id}/goals`} className="font-medium text-brand underline underline-offset-4">
+              {hasGoals ? "Review your goals" : "Add your goals"}
+            </Link>{" "}
+            <span className="text-ink-muted">— private until you choose to share each item.</span>
+          </li>
+          {group.role === "owner" && (
+            <li>
+              <Link href={`/groups/${group.id}/invite`} className="font-medium text-brand underline underline-offset-4">
+                Invite people
+              </Link>{" "}
+              <span className="text-ink-muted">— up to 6 people in a group.</span>
             </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-sm text-ink-muted">Inviting members arrives in the next update.</p>
+          )}
+          <li>
+            <Link href={`/groups/${group.id}/checklist`} className="font-medium text-brand underline underline-offset-4">
+              Work through the checklist
+            </Link>{" "}
+            <span className="text-ink-muted">
+              — {agreed} of {total} settled.
+            </span>
+          </li>
+        </ol>
       </Card>
 
       <Card>
@@ -54,7 +85,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[groupId]
           <ul className="flex flex-col gap-2">
             {activity.map((a, i) => (
               <li key={i} className="text-base text-ink">
-                {a.actorName ?? "Someone"} {ACTIVITY_LABELS[a.action] ?? a.action}{" "}
+                {a.actorName ?? "Someone"} {ACTIVITY_LABELS[a.action] ?? "made a change"}{" "}
                 <span className="text-sm text-ink-muted">· {formatDateTimeIST(a.at)}</span>
               </li>
             ))}

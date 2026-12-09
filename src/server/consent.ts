@@ -70,3 +70,15 @@ export async function listConsents(userId: string): Promise<ConsentRecord[]> {
     withdrawnAt: r.withdrawn_at,
   }));
 }
+
+/** Shown and recorded when someone accepts an invitation to a group. Draft wording. */
+export const GROUP_NOTICE = {
+  purpose: "group_membership",
+  version: "draft-2026-12-09",
+  points: [
+    "Members of this group will see your name and anything you choose to share with the group.",
+    "Your goals and contribution ranges stay private unless you switch sharing on for each item.",
+    "Notes and checklist updates you add to the group are seen by every member, and stay with the group if you leave.",
+    "You can leave the group at any time.",
+  ],
+} as const;

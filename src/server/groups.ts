@@ -160,3 +160,35 @@ export async function listGroupActivity(userId: string, groupId: string, limit =
   );
   return rows.map((r) => ({ action: r.action, actorName: r.display_name, at: r.at }));
 }
+
+export class MemberRoleError extends Error {
+  constructor(public readonly code: "not_owner" | "last_owner" | "not_member" | "cannot_remove_owner" | "self") {
+    super(code);
+  }
+}
+
+function mapRoleError(err: unknown): never {
+  const msg = err instanceof Error ? err.message : "";
+  if (msg.includes("not an owner")) throw new MemberRoleError("not_owner");
+  if (msg.includes("last owner")) throw new MemberRoleError("last_owner");
+  if (msg.includes("not a member")) throw new MemberRoleError("not_member");
+  if (msg.includes("cannot remove an owner")) throw new MemberRoleError("cannot_remove_owner");
+  if (msg.includes("use leave")) throw new MemberRoleError("self");
+  throw err;
+}
+
+export async function setMemberRole(userId: string, groupId: string, memberId: string, role: "owner" | "member") {
+  try {
+    await withUser(userId, (tx) => tx`SELECT app_set_member_role(${groupId}, ${memberId}, ${role})`);
+  } catch (err) {
+    mapRoleError(err);
+  }
+}
+
+export async function removeMember(userId: string, groupId: string, memberId: string) {
+  try {
+    await withUser(userId, (tx) => tx`SELECT app_remove_member(${groupId}, ${memberId})`);
+  } catch (err) {
+    mapRoleError(err);
+  }
+}

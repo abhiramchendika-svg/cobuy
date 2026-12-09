@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPaise, formatRupees, groupIndian, parseRupeesToPaise, roundPaiseToRupees } from "@/lib/money";
+import { formatPaise, formatPaiseForInput, formatRupees, groupIndian, parseRupeesToPaise, roundPaiseToRupees } from "@/lib/money";
 
 describe("groupIndian", () => {
   it.each([
@@ -64,4 +64,22 @@ describe("parseRupeesToPaise", () => {
     "rejects %j",
     (input) => expect(parseRupeesToPaise(input)).toBeNull(),
   );
+});
+
+describe("formatPaiseForInput", () => {
+  it("returns an empty string for no value", () => {
+    expect(formatPaiseForInput(null)).toBe("");
+  });
+  it("uses Indian grouping and drops zero paise", () => {
+    expect(formatPaiseForInput(150_000_000n)).toBe("15,00,000");
+    expect(formatPaiseForInput(0n)).toBe("0");
+  });
+  it("keeps paise with two digits", () => {
+    expect(formatPaiseForInput(123_456_705n)).toBe("12,34,567.05");
+  });
+  it("round-trips through parseRupeesToPaise", () => {
+    for (const p of [0n, 100n, 99_999_900n, 1_234_567_890n, 5n]) {
+      expect(parseRupeesToPaise(formatPaiseForInput(p))).toEqual(p);
+    }
+  });
 });

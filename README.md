@@ -7,7 +7,7 @@ It is a planning and record-keeping tool. It is **not** a lender, loan marketpla
 law firm, title verifier, escrow service or investment adviser, and it never collects, holds or moves money.
 
 The Phase 0 plan (requirements, threat model, compliance checklist, test plan) is the source of truth for
-scope. This repository currently contains **Phase 1: foundation**.
+scope. This repository currently contains **Phase 1: foundation** and **Phase 2: co-buyer workspace**.
 
 ## What Phase 1 includes
 
@@ -22,6 +22,23 @@ scope. This repository currently contains **Phase 1: foundation**.
   security limits the app role to the caller's groups.
 - Design tokens, accessible form components, responsive shell, skip link, error and not-found pages.
 - Nonce-based Content-Security-Policy and security headers (`src/proxy.ts`).
+
+## What Phase 2 adds
+
+- Invitations: owners create a single-use link (7 days), optionally tied to one email address. The link is
+  shown once; only its hash is stored. Invitees sign in, see the group and the group notice, and must tick
+  consent before joining. Owners can cancel pending invitations. Groups are capped at 6 people, counting
+  pending invitations.
+- Members page: roles and states (owner, member, left, removed). Owners can make another member an owner,
+  step down if another owner remains, and remove members after a confirmation step.
+- Your goals: intended use, area, timeline, upfront and monthly contribution ranges, occupancy, constraints
+  and thoughts on ownership split. Every item is private by default and has its own "Share with the group"
+  switch. Exact salary, balances, PAN, Aadhaar and credit scores are never asked for.
+- Shared with group: what each member has chosen to share. Unshared items are removed in the database
+  function, not just hidden in the page.
+- Readiness checklist: 8 discussion topics (goals, area and budget, timeline, lender co-applicant rules,
+  ownership shares, cost split, occupancy and renting, independent lawyer), each with a status and note,
+  showing who last updated it. It is a prompt for discussion, not legal advice.
 
 ## Requirements
 
@@ -68,7 +85,7 @@ Plain SQL files in `db/migrations`, applied in order by `scripts/migrate.ts` and
 | --- | --- |
 | `npm run check` | Lint, type check, unit and integration tests |
 | `npm run test:unit` | Pure functions: money, dates, validation, env guard, copy lint |
-| `npm run test:integration` | Real Postgres (`cobuy_test`) as the app role: RLS, auth, consent, groups |
+| `npm run test:integration` | Real Postgres (`cobuy_test`) as the app role: RLS, auth, consent, groups, invitations, profiles, checklist |
 | `npm run test:e2e` | Production build + Playwright on mobile (Pixel 7), tablet (768) and desktop (1280), with axe |
 
 If Playwright cannot download browsers, set `CHROME_PATH=/usr/bin/google-chrome`.
@@ -84,8 +101,11 @@ replace the draft notices. Backup and restore expectations are a Phase 6 deliver
 
 - No email provider: sign-in only works locally (console or file transport).
 - Terms and privacy notice are placeholders marked "Draft for review".
-- Invitations, member profiles, scenarios, partner directory, checklists and the ledger are later phases.
+- Scenarios, lender-policy records, the partner directory, legal preparation and the ledger are later phases.
+- Emailed invitations need an email provider; until then owners share the link themselves.
 - Account deletion is recorded and audited but not yet carried out; erasure waits for counsel's retention rules.
-- Owners cannot yet hand over ownership, so a sole owner with other members cannot leave (by design until Phase 2).
+- A sole owner must make someone else an owner before leaving a group that still has members.
+- Contribution ranges are stored as plain integers in paise. Column-level encryption of member profiles is
+  planned for Phase 6 hardening; for now they rely on database encryption at rest and RLS.
 - Rate limiting is a database fixed window; adequate for the pilot, revisit under load in Phase 6.
 - Product name "Co-buy" is a placeholder.

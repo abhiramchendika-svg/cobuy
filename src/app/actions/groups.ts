@@ -23,7 +23,7 @@ export async function createGroupAction(_prev: FormState, formData: FormData): P
     return { status: "error", message: "Choose a location from the list.", fieldErrors: { marketId: "Choose a location." } };
   }
   if (!(await allow(LIMITS.createGroupPerUser, user.id))) {
-    return { status: "error", message: "You've created several groups recently. Please try again later." };
+    return { status: "error", message: "You’ve created several groups recently. Please try again later." };
   }
   const groupId = await createGroup(user.id, {
     name: name.data,
@@ -47,7 +47,7 @@ export async function leaveGroupAction(_prev: FormState, formData: FormData): Pr
     if (err instanceof GroupActionError && err.code === "last_owner") {
       return {
         status: "error",
-        message: "You're the only owner. Another member needs to become an owner before you can leave.",
+        message: "You’re the only owner. Another member needs to become an owner before you can leave.",
       };
     }
     if (err instanceof GroupActionError) redirect("/groups");
