@@ -15,7 +15,8 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "next build && playwright test",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "admin": "tsx scripts/grant-admin.ts"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

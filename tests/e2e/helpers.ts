@@ -9,8 +9,12 @@ const OWNER_URL = process.env.TEST_OWNER_DATABASE_URL ?? "postgres://cobuy_owner
 
 export async function resetAll() {
   const sql = postgres(OWNER_URL, { max: 1, onnotice: () => {} });
+  // CASCADE also empties lender_policies (it references users), so the seed is re-applied.
   await sql`TRUNCATE users, login_tokens, sessions, rate_limit_hits, groups, memberships,
-            consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states RESTART IDENTITY CASCADE`;
+            consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states,
+            platform_admins, scenarios, scenario_inputs, lender_policies, lender_confirmations,
+            partners, handoffs RESTART IDENTITY CASCADE`;
+  await sql.unsafe(await readFile(path.join(process.cwd(), "db/migrations/0005_seed_lender_policies.sql"), "utf8"));
   await sql.end();
   await rm(OUTBOX, { recursive: true, force: true });
 }

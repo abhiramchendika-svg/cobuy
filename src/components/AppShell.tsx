@@ -4,7 +4,7 @@ import { APP_NAME } from "@/lib/brand";
 import { signOut } from "@/app/actions/auth";
 
 /** Shared frame: skip link, header with primary navigation, single main landmark. */
-export function AppShell({ children, signedIn }: { children: ReactNode; signedIn: boolean }) {
+export function AppShell({ children, signedIn, admin = false }: { children: ReactNode; signedIn: boolean; admin?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -26,6 +26,11 @@ export function AppShell({ children, signedIn }: { children: ReactNode; signedIn
               <Link href="/account" className="rounded px-3 py-2 font-medium text-ink hover:bg-canvas">
                 Account
               </Link>
+              {admin && (
+                <Link href="/admin" className="rounded px-3 py-2 font-medium text-ink hover:bg-canvas">
+                  Staff
+                </Link>
+              )}
               <form action={signOut}>
                 <button type="submit" className="rounded px-3 py-2 font-medium text-ink-muted hover:bg-canvas">
                   Sign out

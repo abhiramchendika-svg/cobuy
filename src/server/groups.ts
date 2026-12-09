@@ -12,6 +12,7 @@ export interface GroupSummary {
   name: string;
   marketId: string;
   city: string;
+  stateCode: string;
   stateName: string;
   role: "owner" | "member";
   memberCount: number;
@@ -38,6 +39,7 @@ type GroupRow = {
   name: string;
   market_id: string;
   city: string;
+  state_code: string;
   state_name: string;
   role: "owner" | "member";
   member_count: number;
@@ -50,6 +52,7 @@ function toSummary(r: GroupRow): GroupSummary {
     name: r.name,
     marketId: r.market_id,
     city: r.city,
+    stateCode: r.state_code,
     stateName: r.state_name,
     role: r.role,
     memberCount: Number(r.member_count),
@@ -68,7 +71,7 @@ export async function listActiveMarkets(userId: string): Promise<Market[]> {
 export async function listMyGroups(userId: string): Promise<GroupSummary[]> {
   const rows = await withUser(userId, (tx) =>
     tx<GroupRow[]>`
-      SELECT g.id, g.name, g.market_id, m.city, m.state_name, me.role, g.created_at,
+      SELECT g.id, g.name, g.market_id, m.city, m.state_code, m.state_name, me.role, g.created_at,
              (SELECT count(*) FROM memberships x WHERE x.group_id = g.id AND x.status = 'active')::int AS member_count
       FROM groups g
       JOIN markets m ON m.id = g.market_id
@@ -83,7 +86,7 @@ export async function listMyGroups(userId: string): Promise<GroupSummary[]> {
 export async function getGroup(userId: string, groupId: string): Promise<GroupSummary | null> {
   const rows = await withUser(userId, (tx) =>
     tx<GroupRow[]>`
-      SELECT g.id, g.name, g.market_id, m.city, m.state_name, me.role, g.created_at,
+      SELECT g.id, g.name, g.market_id, m.city, m.state_code, m.state_name, me.role, g.created_at,
              (SELECT count(*) FROM memberships x WHERE x.group_id = g.id AND x.status = 'active')::int AS member_count
       FROM groups g
       JOIN markets m ON m.id = g.market_id

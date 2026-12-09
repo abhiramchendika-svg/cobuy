@@ -82,3 +82,16 @@ export const GROUP_NOTICE = {
     "You can leave the group at any time.",
   ],
 } as const;
+
+/** Shown before a member passes their own summary to a listed professional. */
+export const HANDOFF_NOTICE = {
+  purpose: "partner_handoff",
+  version: "draft-2026-12-09",
+  points: [
+    "You choose exactly which of your own details go into the summary. Nothing else is included.",
+    "We never send it. You copy or print it and contact the professional yourself.",
+    "Other members of your group can’t see this summary or that you made it.",
+    "Listing is not a recommendation. You can consult any professional you choose.",
+    "You can withdraw this at any time; the summary page then stops working. Anything you already sent stays with the professional.",
+  ],
+} as const;

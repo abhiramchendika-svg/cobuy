@@ -4,7 +4,10 @@ const TABS = [
   { href: "", label: "Overview" },
   { href: "/goals", label: "Your goals" },
   { href: "/shared", label: "Shared with group" },
+  { href: "/plan", label: "Scenarios" },
+  { href: "/lenders", label: "Lender rules" },
   { href: "/checklist", label: "Checklist" },
+  { href: "/professionals", label: "Professionals" },
   { href: "/members", label: "Members" },
 ] as const;
 

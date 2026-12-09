@@ -15,6 +15,9 @@ export const LIMITS = {
   verifyPerIp: { name: "verify-ip", windowSeconds: 15 * 60, max: 30 },
   createGroupPerUser: { name: "group-create", windowSeconds: 60 * 60, max: 10 },
   invitePerUser: { name: "invite-create", windowSeconds: 60 * 60, max: 20 },
+  scenarioPerUser: { name: "scenario-create", windowSeconds: 60 * 60, max: 30 },
+  confirmationPerUser: { name: "lender-note", windowSeconds: 60 * 60, max: 30 },
+  handoffPerUser: { name: "handoff-create", windowSeconds: 60 * 60, max: 20 },
 } satisfies Record<string, Limit>;
 
 /** Returns true when the action is allowed. Keys are hashed before storage. */

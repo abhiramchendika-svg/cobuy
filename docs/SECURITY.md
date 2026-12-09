@@ -1,4 +1,4 @@
-# Security model (Phases 1 and 2)
+# Security model (Phases 1 to 3)
 
 ## Authorization
 - The app connects as `cobuy_app`: owns nothing, `NOBYPASSRLS`, no `DELETE` on any table, no access at all
@@ -21,6 +21,22 @@
 - `member_profiles` rows are readable and writable only by their owner (RLS). Other members see them only
   through `app_group_profiles()`, which returns null for every field the owner has not shared.
 - Profile saves write an audit event with no field values. Checklist updates must record the caller as author.
+
+## Planning, lender records and handoffs (Phase 3)
+- Scenarios, scenario inputs and lender confirmations are group data under the same RLS as Phase 2. Scenario inputs
+  carry the group id with a composite foreign key to the scenario, so an input can't be attached to another group's
+  scenario. Value ranges, units and “lender confirmed needs a source” are database CHECKs.
+- A trigger caps a group at 20 active scenarios. Scenario creation, lender notes and handoffs are rate-limited.
+- Audit events for scenarios say that something changed, never the amounts.
+- Platform admins live in `platform_admins`, which the app role cannot read or write. `is_platform_admin()` answers for
+  the current user only. Admins are granted with the owner connection (`npm run admin`), never through the app.
+- `lender_policies` and `partners` are readable by signed-in users only when active or listed; only admins can write.
+  Admin pages answer 404 to everyone else. Admins get no access to group data.
+- Handoffs are visible only to the member who made them (not other group members, not staff), record the consent
+  purpose and version, and can be withdrawn. A handoff can reference only a listed partner and a scenario in the same
+  group. The app never transmits a handoff; the member copies the summary.
+- The directory and lender-data flags are enforced on the server; the database separately refuses handoffs to
+  unlisted partners.
 
 ## Authentication
 - Login and session tokens: 32 random bytes; only SHA-256 hashes are stored.

@@ -7,7 +7,7 @@ It is a planning and record-keeping tool. It is **not** a lender, loan marketpla
 law firm, title verifier, escrow service or investment adviser, and it never collects, holds or moves money.
 
 The Phase 0 plan (requirements, threat model, compliance checklist, test plan) is the source of truth for
-scope. This repository currently contains **Phase 1: foundation** and **Phase 2: co-buyer workspace**.
+scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co-buyer workspace** and **Phase 3: scenarios and professional handoff**.
 
 ## What Phase 1 includes
 
@@ -40,6 +40,28 @@ scope. This repository currently contains **Phase 1: foundation** and **Phase 2:
   ownership shares, cost split, occupancy and renting, independent lawyer), each with a status and note,
   showing who last updated it. It is a prompt for discussion, not legal advice.
 
+## What Phase 3 adds
+
+- Scenarios: any member can create up to 20 per group and edit them together. The inputs are price, down payment,
+  interest rate, tenure, other upfront costs and regular costs. Each input is tagged “Our own figure”, “Rough estimate”
+  or “Confirmed by a lender”; the last needs a source note. Nothing is pre-filled: the app supplies no prices, rates
+  or stamp duty figures.
+- Results: loan, illustrative EMI (reducing-balance formula in decimal.js, 28 digits), regular costs, monthly and
+  upfront totals, and interest over the tenure, with the formula and inputs shown. Results are computed on read and
+  never stored. A comparison uses only contribution ranges members chose to share.
+- Lender rules: platform records quoted word for word from a named lender's page, with product, market, source link
+  and date checked. Seeded with three HDFC Bank FAQ statements and one Bank of Baroda statement (see
+  `db/migrations/0005_seed_lender_policies.sql`). Groups also keep their own dated notes of what a lender told them;
+  only the person who added a note can withdraw it.
+- Professionals: a staff-curated directory (category, service area, state, our check and its date, registration
+  numbers, payment disclosure), listed alphabetically. Hidden from members while `FLAG_PARTNER_DIRECTORY_PUBLIC` is
+  off; staff see a preview. A handoff records the member's consent and gives them the professional's contact details
+  plus a summary of only the items they ticked, which **they send themselves**. The app never sends it. Banks and
+  housing finance companies get contact details only while `FLAG_LENDER_DATA_HANDOFF` is off. Handoffs are private to
+  the member and can be withdrawn.
+- Staff area (`/admin`): partners and lender rules. Staff are granted from the command line only (see below), and
+  every change is audited. Staff have no view of any group's data.
+
 ## Requirements
 
 - Node.js 22+
@@ -58,6 +80,15 @@ npm run dev                     # http://localhost:3000; sign-in links print to 
 
 `db:setup:local` uses `sudo -u postgres psql`. Set `PSQL` to override, for example
 `PSQL="psql -h localhost -U postgres"`.
+
+## Granting staff access
+
+Staff (platform admins) can edit lender rules and the partner directory. The person must have signed in once.
+
+```bash
+MIGRATION_DATABASE_URL=... npm run admin -- grant person@example.com "reason"
+MIGRATION_DATABASE_URL=... npm run admin -- revoke person@example.com
+```
 
 ## Environment variables
 
@@ -85,7 +116,8 @@ Plain SQL files in `db/migrations`, applied in order by `scripts/migrate.ts` and
 | --- | --- |
 | `npm run check` | Lint, type check, unit and integration tests |
 | `npm run test:unit` | Pure functions: money, dates, validation, env guard, copy lint |
-| `npm run test:integration` | Real Postgres (`cobuy_test`) as the app role: RLS, auth, consent, groups, invitations, profiles, checklist |
+| `npm run test:integration` | Real Postgres (`cobuy_test`) as the app role: RLS, auth, consent, groups, invitations, profiles, checklist, scenarios, lender records, partners, handoffs |
+| `npm run admin` | Grant or revoke staff access (owner connection) |
 | `npm run test:e2e` | Production build + Playwright on mobile (Pixel 7), tablet (768) and desktop (1280), with axe |
 
 If Playwright cannot download browsers, set `CHROME_PATH=/usr/bin/google-chrome`.
@@ -101,7 +133,11 @@ replace the draft notices. Backup and restore expectations are a Phase 6 deliver
 
 - No email provider: sign-in only works locally (console or file transport).
 - Terms and privacy notice are placeholders marked "Draft for review".
-- Scenarios, lender-policy records, the partner directory, legal preparation and the ledger are later phases.
+- Legal preparation (Phase 4) and the expense ledger (Phase 5) are not built yet.
+- The partner directory is empty: nobody has been checked and listed. It stays hidden from members until approvals are recorded.
+- Stamp duty and registration figures are not provided (`FLAG_JURISDICTION_COSTS` off); members type their own estimate.
+- Lender rules need regular re-checking by staff; the seeded ones were checked on 8 and 9 Dec 2026.
+- There is no demo-data seed script; staff can mark records “Demo data” only when `FLAG_DEMO_SEED` is on (never in production).
 - Emailed invitations need an email provider; until then owners share the link themselves.
 - Account deletion is recorded and audited but not yet carried out; erasure waits for counsel's retention rules.
 - A sole owner must make someone else an owner before leaving a group that still has members.

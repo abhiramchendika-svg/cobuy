@@ -30,3 +30,16 @@ describe("validation", () => {
     expect(loginTokenSchema.safeParse("a".repeat(42) + "/").success).toBe(false);
   });
 });
+
+describe("calendar dates in IST", () => {
+  it("gives today's date in India, not UTC", async () => {
+    const { todayIST } = await import("@/lib/dates");
+    expect(todayIST(new Date("2026-12-09T19:00:00Z"))).toBe("2026-12-10"); // 00:30 IST next day
+    expect(todayIST(new Date("2026-12-09T18:00:00Z"))).toBe("2026-12-09"); // 23:30 IST
+  });
+  it("formats a calendar date without shifting the day", async () => {
+    const { formatCalendarDate } = await import("@/lib/dates");
+    expect(formatCalendarDate("2026-12-08")).toBe("8 Dec 2026");
+    expect(formatCalendarDate("2026-01-01")).toBe("1 Jan 2026");
+  });
+});
