@@ -1,4 +1,4 @@
-# Security model (Phases 1 to 3)
+# Security model (Phases 1 to 4)
 
 ## Authorization
 - The app connects as `cobuy_app`: owns nothing, `NOBYPASSRLS`, no `DELETE` on any table, no access at all
@@ -37,6 +37,14 @@
   group. The app never transmits a handoff; the member copies the summary.
 - The directory and lender-data flags are enforced on the server; the database separately refuses handoffs to
   unlisted partners.
+
+## Co-ownership and templates (Phase 4)
+- Co-ownership topics are group data under member RLS; the database checks that a topic's owner is an active member of
+  the same group. Audit events name the topic, never the notes or wording.
+- Agreements: a member can insert, change or delete only their own row, and the database accepts an agreement only if
+  its hash matches the current wording. Former members' agreements are not shown.
+- `legal_templates`: staff-only writes; members can read approved rows only, and the server returns none while
+  `FLAG_LEGAL_TEMPLATES` is off.
 
 ## Authentication
 - Login and session tokens: 32 random bytes; only SHA-256 hashes are stored.

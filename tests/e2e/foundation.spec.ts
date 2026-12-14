@@ -94,7 +94,7 @@ test("a member of one group cannot open another group's pages", async ({ browser
 
   const b = await browser.newPage();
   await signIn(b, "bob@example.com", "Bob");
-  for (const path of [groupUrl, ...["/leave", "/goals", "/shared", "/checklist", "/members", "/invite", "/plan", "/lenders", "/professionals"].map((p) => groupUrl + p)]) {
+  for (const path of [groupUrl, ...["/leave", "/goals", "/shared", "/checklist", "/members", "/invite", "/plan", "/lenders", "/professionals", "/coownership", "/coownership/brief"].map((p) => groupUrl + p)]) {
     const res = await b.goto(path);
     expect(res?.status()).toBe(404);
     await expect(b.getByRole("heading", { name: "Page not found" })).toBeVisible();

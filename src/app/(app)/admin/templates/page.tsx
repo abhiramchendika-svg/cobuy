@@ -6,11 +6,11 @@ import { requireAdmin } from "@/server/admin";
 import { flags } from "@/server/flags";
 import { listAllTemplates } from "@/server/templates";
 import { formatCalendarDate, todayIST } from "@/lib/dates";
+import { TEMPLATE_STATUS_LABEL } from "@/lib/templates";
 import { TemplateForm } from "./TemplateForm";
 
 export const metadata: Metadata = { title: "Legal templates (staff)" };
 
-const STATUS = { draft: "Draft", approved: "Approved", withdrawn: "Withdrawn" } as const;
 
 export default async function AdminTemplates({ searchParams }: PageProps<"/admin/templates">) {
   const admin = await requireAdmin();
@@ -26,7 +26,7 @@ export default async function AdminTemplates({ searchParams }: PageProps<"/admin
       </p>
       <PageHeader
         title="Legal templates"
-        lead="A register of documents reviewed by a lawyer enrolled in that state. Never mark a template approved without the lawyer’s written sign-off."
+        lead="A register of documents reviewed by a lawyer enrolled in that state. Never mark a template as approved by a lawyer without the lawyer’s written sign-off."
       />
       {!flags().legalTemplates && (
         <Notice tone="warn">Members can’t see any template while the legal templates flag is off. They get the checklist and a lawyer brief instead.</Notice>
@@ -45,7 +45,7 @@ export default async function AdminTemplates({ searchParams }: PageProps<"/admin
           <Card key={t.id}>
             <details>
               <summary className="cursor-pointer text-base font-semibold text-brand">
-                {t.title} · v{t.version} · {t.stateCode} · {STATUS[t.status]}
+                {t.title} · v{t.version} · {t.stateCode} · {TEMPLATE_STATUS_LABEL[t.status]}
               </summary>
               <p className="mt-2 text-sm text-ink-muted">
                 {t.reviewerName ? `Reviewed by ${t.reviewerName} (${t.reviewerEnrolment})` : "Not reviewed"}

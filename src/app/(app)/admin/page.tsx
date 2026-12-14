@@ -36,7 +36,7 @@ export default async function AdminHome() {
               Legal templates
             </Link>
             <p className="text-sm text-ink-muted">
-              {f.legalTemplates ? "Approved templates are visible to members." : "Register only. Members see none while the legal templates flag is off."}
+              {f.legalTemplates ? "Templates approved by a lawyer are visible to members." : "Register only. Members see none while the legal templates flag is off."}
             </p>
           </li>
         </ul>

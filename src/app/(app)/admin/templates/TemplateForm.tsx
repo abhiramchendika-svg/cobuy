@@ -7,6 +7,7 @@ import type { FormState } from "@/app/actions/auth";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { TEMPLATE_STATUS_OPTIONS } from "@/lib/templates";
 
 export type TemplateDefaults = {
   id: string;
@@ -51,10 +52,12 @@ export function TemplateForm({ d, today, submitLabel }: { d: TemplateDefaults; t
         error={e.reviewerEnrolment}
       />
       <TextField id={p("reviewedOn")} name="reviewedOn" type="date" label="Review date" max={today} defaultValue={d.reviewedOn} error={e.reviewedOn} />
-      <SelectField id={p("status")} name="status" label="Status" defaultValue={d.status} hint="Approved templates reach members only when the legal templates flag is on.">
-        <option value="draft">Draft</option>
-        <option value="approved">Approved by the reviewing lawyer</option>
-        <option value="withdrawn">Withdrawn</option>
+      <SelectField id={p("status")} name="status" label="Status" defaultValue={d.status} hint="Templates approved by a lawyer reach members only when the legal templates flag is on.">
+        {TEMPLATE_STATUS_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </SelectField>
       {e.status && <p className="-mt-3 text-sm font-medium text-danger">{e.status}</p>}
       <TextField id={p("notes")} name="notes" label="Staff notes (optional)" maxLength={1000} defaultValue={d.notes} error={e.notes} />

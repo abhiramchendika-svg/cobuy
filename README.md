@@ -7,7 +7,7 @@ It is a planning and record-keeping tool. It is **not** a lender, loan marketpla
 law firm, title verifier, escrow service or investment adviser, and it never collects, holds or moves money.
 
 The Phase 0 plan (requirements, threat model, compliance checklist, test plan) is the source of truth for
-scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co-buyer workspace** and **Phase 3: scenarios and professional handoff**.
+scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co-buyer workspace**, **Phase 3: scenarios and professional handoff** and **Phase 4: legal preparation**.
 
 ## What Phase 1 includes
 
@@ -61,6 +61,19 @@ scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co
   the member and can be withdrawn.
 - Staff area (`/admin`): partners and lender rules. Staff are granted from the command line only (see below), and
   every change is audited. Staff have no view of any group's data.
+
+## What Phase 4 adds
+
+- Co-ownership decisions: the 10 topics from the brief (shares and contributions, who pays what, living there and
+  renting, decisions, missed contributions and default, disagreements, life changes, buyouts, selling or leaving,
+  heirs). Each has an owner who moves it forward, a status (including “Ask our lawyer”), discussion notes and the
+  group's agreed wording. Each person can say “I agree with this wording”; the agreement is tied to a SHA-256 of the
+  exact text, so editing the wording makes earlier agreements out of date and everyone reads it again.
+- Brief for your lawyer: a printable page of the group's topics, agreed wording, who has agreed, open questions and
+  lender notes. It is labelled “not a legal document and not for signing” and has no signature lines.
+- Legal template registry (staff): title, purpose, state, version, document link, reviewing lawyer, enrolment number
+  and review date. The database refuses “approved” without a reviewer, enrolment, date and document. Members see
+  approved templates for their state only when `FLAG_LEGAL_TEMPLATES` is on; it is off, and no templates exist.
 
 ## Requirements
 
@@ -133,7 +146,8 @@ replace the draft notices. Backup and restore expectations are a Phase 6 deliver
 
 - No email provider: sign-in only works locally (console or file transport).
 - Terms and privacy notice are placeholders marked "Draft for review".
-- Legal preparation (Phase 4) and the expense ledger (Phase 5) are not built yet.
+- The expense ledger and deed-based ownership records (Phase 5) are not built yet.
+- No lawyer has reviewed any template; the co-ownership topics are prompts, not advice.
 - The partner directory is empty: nobody has been checked and listed. It stays hidden from members until approvals are recorded.
 - Stamp duty and registration figures are not provided (`FLAG_JURISDICTION_COSTS` off); members type their own estimate.
 - Lender rules need regular re-checking by staff; the seeded ones were checked on 8 and 9 Dec 2026.

@@ -6,7 +6,7 @@
 | Integration | `tests/integration` | Postgres `cobuy_test`, as the app role |
 | End-to-end + accessibility | `tests/e2e` | `next build` + `next start`, Chromium at 3 sizes, axe (WCAG 2.0/2.1/2.2 A and AA rules) plus a no-horizontal-scroll check (reflow) |
 
-## Brief acceptance criteria covered so far (Phases 1 to 3)
+## Brief acceptance criteria covered so far (Phases 1 to 4)
 
 | # | Criterion | Tests |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 | 8 | No approval, return, title or liquidity claims | `copy-lint.test.ts` scans every UI file |
 | 9 | Core flows usable on mobile, accessible | e2e runs every journey at 412 px (Pixel 7), 768 px and 1280 px with axe and the reflow check |
 
-Criteria 6 and 10 depend on Phases 4 to 6. Partner handoff consent (brief section 4) is covered by `planning.test.ts` and the second planning e2e journey.
+Criteria 6 and 10 depend on Phases 5 and 6. Brief section 5 (co-ownership preparation: checklist, template metadata, no ready-to-sign documents, independent advice) is covered by `coownership.test.ts` and `coownership.spec.ts`, which also checks the lawyer brief has no signature or witness wording. Partner handoff consent (brief section 4) is covered by `planning.test.ts` and the second planning e2e journey.
 
 ## Defects found and fixed in Phase 2 (each has a regression test)
 
@@ -47,3 +47,9 @@ Criteria 6 and 10 depend on Phases 4 to 6. Partner handoff consent (brief sectio
 - `playwright test`: 48 passed (16 journeys × 3 viewports), then 96 of 96 with `--repeat-each=2`.
 - EMI cross-check gate from the Phase 0 plan: met against Bajaj Housing Finance's published table (stored copy
   retrieved 10 Sep 2026). A second lender's calculator has not been checked.
+
+### Phase 4 run (14 Dec 2026, local)
+
+- `npm run check`: typecheck, ESLint and Vitest clean; 268 tests in 14 files passed (unit plus integration against `cobuy_test`).
+- `playwright test`: 54 passed (18 journeys × 3 viewports).
+- `next build`: succeeded.
