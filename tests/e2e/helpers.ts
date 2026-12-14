@@ -13,7 +13,7 @@ export async function resetAll() {
   await sql`TRUNCATE users, login_tokens, sessions, rate_limit_hits, groups, memberships,
             consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states,
             platform_admins, scenarios, scenario_inputs, lender_policies, lender_confirmations,
-            partners, handoffs RESTART IDENTITY CASCADE`;
+            partners, handoffs, coownership_topics, coownership_agreements, legal_templates RESTART IDENTITY CASCADE`;
   await sql.unsafe(await readFile(path.join(process.cwd(), "db/migrations/0005_seed_lender_policies.sql"), "utf8"));
   await sql.end();
   await rm(OUTBOX, { recursive: true, force: true });

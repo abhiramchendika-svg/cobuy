@@ -17,6 +17,9 @@ import { addConfirmation, saveLenderPolicy, setLenderPolicyStatus, withdrawConfi
 import { createHandoff, HandoffError, savePartner, withdrawHandoff } from "@/server/partners";
 import { allow, LIMITS } from "@/server/rate-limit";
 import { requestId } from "@/server/request";
+import { TOPIC_KEYS, TOPIC_STATUS_KEYS, type TopicStatus } from "@/lib/coownership";
+import { agreeToTopic, saveTopic, TopicError, withdrawAgreement } from "@/server/coownership";
+import { saveTemplate, TemplateError, type TemplateStatus } from "@/server/templates";
 import type { FormState } from "./auth";
 
 /** Every group action re-checks membership itself; page checks are never relied on. */
@@ -356,4 +359,125 @@ export async function setLenderPolicyStatusAction(formData: FormData) {
     await setLenderPolicyStatus(admin.id, id.data, status, await requestId());
   }
   redirect("/admin/lender-rules?saved=1");
+}
+
+// ---------------------------------------------------------------------------
+// Co-ownership topics (Phase 4)
+// ---------------------------------------------------------------------------
+
+export async function saveTopicAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { user, group } = await memberContext(formData);
+  const key = text(formData, "key");
+  if (!TOPIC_KEYS.has(key)) redirect(`/groups/${group.id}/coownership`);
+  const errors: Record<string, string> = {};
+  const statusRaw = text(formData, "status");
+  if (!(TOPIC_STATUS_KEYS as string[]).includes(statusRaw)) errors.status = "Choose a status.";
+  const ownerRaw = text(formData, "ownerId");
+  const owner = ownerRaw ? uuidSchema.safeParse(ownerRaw) : null;
+  if (owner && !owner.success) errors.ownerId = "Choose someone from the list.";
+  const notes = String(formData.get("notes") ?? "").trim();
+  const wording = String(formData.get("agreedText") ?? "").trim().replace(/\r\n/g, "\n");
+  if (notes.length > 2000) errors.notes = "Use 2,000 characters or fewer.";
+  if (wording.length > 2000) errors.agreedText = "Use 2,000 characters or fewer.";
+  if (statusRaw === "agreed_in_principle" && !wording) errors.agreedText = "Write down what you agreed before marking it agreed.";
+  if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  try {
+    await saveTopic(
+      user.id,
+      group.id,
+      { key, status: statusRaw as TopicStatus, ownerId: owner?.success ? owner.data : null, notes: notes || null, agreedText: wording || null },
+      await requestId(),
+    );
+  } catch (err) {
+    if (err instanceof TopicError && err.code === "bad_owner") {
+      return { status: "error", message: "That person isn’t in the group any more.", fieldErrors: { ownerId: "Choose someone from the list." } };
+    }
+    throw err;
+  }
+  redirect(`/groups/${group.id}/coownership?saved=${encodeURIComponent(key)}#topic-${key}`);
+}
+
+export async function agreeTopicAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { user, group } = await memberContext(formData);
+  const key = text(formData, "key");
+  if (!TOPIC_KEYS.has(key)) redirect(`/groups/${group.id}/coownership`);
+  if (formData.get("op") === "withdraw") {
+    await withdrawAgreement(user.id, group.id, key, await requestId());
+    redirect(`/groups/${group.id}/coownership?withdrew=${encodeURIComponent(key)}#topic-${key}`);
+  }
+  const seen = text(formData, "seenHash");
+  try {
+    await agreeToTopic(user.id, group.id, key, seen, await requestId());
+  } catch (err) {
+    if (err instanceof TopicError && (err.code === "stale" || err.code === "no_wording")) {
+      return { status: "error", message: "The wording changed since you opened this page. Read the new wording before agreeing." };
+    }
+    throw err;
+  }
+  redirect(`/groups/${group.id}/coownership?agreed=${encodeURIComponent(key)}#topic-${key}`);
+}
+
+// ---------------------------------------------------------------------------
+// Admin: legal template registry (Phase 4)
+// ---------------------------------------------------------------------------
+
+export async function saveTemplateAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const idRaw = text(formData, "id");
+  const id = idRaw ? uuidSchema.safeParse(idRaw) : null;
+  if (id && !id.success) redirect("/admin/templates");
+  const errors: Record<string, string> = {};
+  const title = plain(text(formData, "title"), 160, "a title");
+  const purpose = plain(text(formData, "purpose"), 500, "what it is for");
+  const reviewer = plain(text(formData, "reviewerName"), 120, "the reviewer", false);
+  const enrolment = plain(text(formData, "reviewerEnrolment"), 80, "the enrolment number", false);
+  const notes = plain(text(formData, "notes"), 1000, "notes", false);
+  const stateCode = text(formData, "stateCode").toUpperCase();
+  const version = text(formData, "version");
+  const url = text(formData, "documentUrl");
+  const reviewedRaw = text(formData, "reviewedOn");
+  const reviewed = reviewedRaw ? pastDate(reviewedRaw) : null;
+  const status = text(formData, "status");
+  if (isError(title)) errors.title = title.error;
+  if (isError(purpose)) errors.purpose = purpose.error;
+  if (isError(reviewer)) errors.reviewerName = reviewer.error;
+  if (isError(enrolment)) errors.reviewerEnrolment = enrolment.error;
+  if (isError(notes)) errors.notes = notes.error;
+  if (!/^[A-Z]{2}$/.test(stateCode)) errors.stateCode = "Use the two-letter state code, like TG.";
+  if (!/^[A-Za-z0-9._-]{1,20}$/.test(version)) errors.version = "Use up to 20 letters, digits, dots or dashes, like 1.0.";
+  if (url && (!/^https:\/\/[^\s<>"]+$/.test(url) || url.length > 500)) errors.documentUrl = "Use a full https:// address.";
+  if (isError(reviewed)) errors.reviewedOn = reviewed.error;
+  if (!["draft", "approved", "withdrawn"].includes(status)) errors.status = "Choose a status.";
+  if (status === "approved") {
+    if (!reviewer) errors.reviewerName = "An approved template needs the reviewing lawyer’s name.";
+    if (!enrolment) errors.reviewerEnrolment = "An approved template needs the lawyer’s enrolment number.";
+    if (!reviewed) errors.reviewedOn = "An approved template needs the review date.";
+    if (!url) errors.documentUrl = "An approved template needs the reviewed document.";
+  }
+  if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  try {
+    await saveTemplate(
+      admin.id,
+      id?.success ? id.data : null,
+      {
+        title: title as string,
+        purpose: purpose as string,
+        stateCode,
+        version,
+        documentUrl: url || null,
+        reviewerName: reviewer as string | null,
+        reviewerEnrolment: enrolment as string | null,
+        reviewedOn: reviewed as string | null,
+        status: status as TemplateStatus,
+        notes: notes as string | null,
+      },
+      await requestId(),
+    );
+  } catch (err) {
+    if (err instanceof TemplateError && err.code === "duplicate") {
+      return { status: "error", message: "A template with this title and version already exists for that state. Use a new version.", fieldErrors: { version: "Already used." } };
+    }
+    throw err;
+  }
+  redirect("/admin/templates?saved=1");
 }

@@ -13,7 +13,7 @@ export function AppShell({ children, signedIn, admin = false }: { children: Reac
       >
         Skip to main content
       </a>
-      <header className="border-b border-line bg-paper">
+      <header className="border-b border-line bg-paper print:hidden">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link href={signedIn ? "/groups" : "/"} className="text-lg font-bold text-brand">
             {APP_NAME}
@@ -43,7 +43,7 @@ export function AppShell({ children, signedIn, admin = false }: { children: Reac
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:py-10">
         {children}
       </main>
-      <footer className="border-t border-line bg-paper">
+      <footer className="border-t border-line bg-paper print:hidden">
         <div className="mx-auto flex max-w-3xl flex-wrap gap-x-5 gap-y-2 px-4 py-4 text-sm text-ink-muted">
           <Link href="/legal/terms" className="underline underline-offset-4">
             Terms (draft)

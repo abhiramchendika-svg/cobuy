@@ -23,6 +23,14 @@ const ACTIVITY_LABELS: Record<string, string> = {
   "profile.update": "updated their goals",
   "checklist.update": "updated the checklist",
   "consent.grant": "accepted the group notice",
+  "scenario.create": "created a scenario",
+  "scenario.update": "updated a scenario",
+  "scenario.archive": "archived a scenario",
+  "lender_confirmation.add": "noted what a lender said",
+  "lender_confirmation.withdraw": "withdrew a lender note",
+  "coownership.update": "updated a co-ownership topic",
+  "coownership.agree": "agreed to co-ownership wording",
+  "coownership.withdraw": "withdrew agreement on a co-ownership topic",
 };
 
 export default async function GroupPage({ params, searchParams }: PageProps<"/groups/[groupId]">) {

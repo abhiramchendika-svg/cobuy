@@ -31,6 +31,14 @@ export default async function AdminHome() {
             </Link>
             <p className="text-sm text-ink-muted">Quoted, dated lender statements shown to every group.</p>
           </li>
+          <li>
+            <Link href="/admin/templates" className="font-semibold text-brand underline underline-offset-4">
+              Legal templates
+            </Link>
+            <p className="text-sm text-ink-muted">
+              {f.legalTemplates ? "Approved templates are visible to members." : "Register only. Members see none while the legal templates flag is off."}
+            </p>
+          </li>
         </ul>
       </Card>
     </div>

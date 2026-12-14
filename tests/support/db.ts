@@ -22,7 +22,7 @@ export async function resetDb() {
   await owner`TRUNCATE users, login_tokens, sessions, rate_limit_hits, groups, memberships,
               consents, audit_events, idempotency_keys, invitations, member_profiles, checklist_states,
               platform_admins, scenarios, scenario_inputs, lender_policies, lender_confirmations,
-              partners, handoffs RESTART IDENTITY CASCADE`;
+              partners, handoffs, coownership_topics, coownership_agreements, legal_templates RESTART IDENTITY CASCADE`;
   await owner.unsafe(SEED_LENDER_POLICIES);
 }
 
