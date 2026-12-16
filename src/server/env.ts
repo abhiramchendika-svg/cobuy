@@ -1,6 +1,9 @@
 import "server-only";
 import { z } from "zod";
 
+/** The development-only field encryption key from .env.example. Refused in production. */
+export const DEV_FIELD_KEY = "v1:ZGV2LW9ubHktZmllbGQta2V5LWRldi1vbmx5LTAwMDA=";
+
 const flag = z
   .enum(["true", "false"])
   .default("false")
@@ -13,6 +16,11 @@ const schema = z.object({
   RATE_LIMIT_SECRET: z.string().min(32),
   EMAIL_TRANSPORT: z.enum(["console", "file"]).default("console"),
   EMAIL_OUTBOX_DIR: z.string().optional(),
+  // Shared secret Vercel Cron sends as "Authorization: Bearer …". Unset: the cron route is disabled.
+  CRON_SECRET: z.string().min(32).optional(),
+  // Encrypts members' private goal details. "v1:<base64 of 32 bytes>". See docs/SECURITY.md.
+  FIELD_ENCRYPTION_KEY: z.string().regex(/^v[0-9]{1,3}:[A-Za-z0-9+/]{43}=$/),
+  FIELD_ENCRYPTION_PREVIOUS_KEYS: z.string().optional(),
   FLAG_PARTNER_DIRECTORY_PUBLIC: flag,
   FLAG_PARTNER_REFERRAL_FEES: flag,
   FLAG_LENDER_DATA_HANDOFF: flag,
@@ -38,6 +46,9 @@ export function env(): Env {
   const host = new URL(parsed.data.APP_URL).hostname;
   const isLocalHost = host === "localhost" || host === "127.0.0.1";
   if (parsed.data.NODE_ENV === "production" && !isLocalHost) {
+    if (parsed.data.FIELD_ENCRYPTION_KEY === DEV_FIELD_KEY) {
+      throw new Error("FIELD_ENCRYPTION_KEY is the development key; set a real one in production");
+    }
     if (parsed.data.EMAIL_TRANSPORT === "console" || parsed.data.EMAIL_TRANSPORT === "file") {
       throw new Error(`EMAIL_TRANSPORT=${parsed.data.EMAIL_TRANSPORT} is not allowed in production`);
     }

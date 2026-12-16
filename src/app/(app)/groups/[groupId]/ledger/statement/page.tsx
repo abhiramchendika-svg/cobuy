@@ -76,8 +76,9 @@ export default async function StatementPage({ params, searchParams }: PageProps<
         <p className="mt-1 text-base text-ink">
           Shared expenses {formatPaise(view.totals.expenses)} · repayments between members {formatPaise(view.totals.repayments)}
         </p>
-        <table className="mt-2 w-full text-left text-sm">
-          <caption className="sr-only">Totals per person</caption>
+        <div className="mt-2 overflow-x-auto print:overflow-visible" role="region" aria-label="Totals per person" tabIndex={0}>
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Totals per person</caption>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className="py-1 pr-2">Person</th>
@@ -98,7 +99,8 @@ export default async function StatementPage({ params, searchParams }: PageProps<
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </div>
       </section>
 
       <section aria-labelledby="entries">
@@ -106,7 +108,8 @@ export default async function StatementPage({ params, searchParams }: PageProps<
         {inForce.length === 0 ? (
           <p className="mt-1 text-base">No entries for these dates.</p>
         ) : (
-          <table className="mt-2 w-full text-left text-sm">
+          <div className="mt-2 overflow-x-auto print:overflow-visible" role="region" aria-label="Entries in force" tabIndex={0}>
+          <table className="w-full min-w-[30rem] text-left text-sm">
             <caption className="sr-only">Entries</caption>
             <thead>
               <tr className="border-b border-line">
@@ -138,6 +141,7 @@ export default async function StatementPage({ params, searchParams }: PageProps<
               ))}
             </tbody>
           </table>
+          </div>
         )}
         {cancelled > 0 && (
           <p className="mt-2 text-sm text-ink-muted">

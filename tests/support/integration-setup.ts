@@ -5,3 +5,4 @@ process.env.TEST_OWNER_DATABASE_URL ??= "postgres://cobuy_owner:cobuy_owner_dev@
 process.env.APP_URL ??= "http://localhost:3000";
 process.env.RATE_LIMIT_SECRET ??= "test-only-secret-test-only-secret-0000";
 process.env.EMAIL_TRANSPORT ??= "console";
+process.env.FIELD_ENCRYPTION_KEY ??= "v1:dGVzdC1vbmx5LWZpZWxkLWtleS10ZXN0LW9ubHktMDA=";

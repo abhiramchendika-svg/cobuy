@@ -74,7 +74,7 @@ function InputRow({
         error={errors[def.key]}
       />
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor={`${def.key}__provenance`} className="text-sm font-semibold text-ink">
             Where this figure comes from<span className="sr-only"> ({def.label})</span>
           </label>
@@ -82,7 +82,7 @@ function InputRow({
             id={`${def.key}__provenance`}
             name={`${def.key}__provenance`}
             defaultValue={d.provenance}
-            className="min-h-11 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3 text-base text-ink"
+            className="min-h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3 text-base text-ink"
           >
             {Object.entries(PROVENANCE).map(([k, v]) => (
               <option key={k} value={k}>
@@ -91,7 +91,7 @@ function InputRow({
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor={`${def.key}__note`} className="text-sm font-semibold text-ink">
             Source or note (optional)<span className="sr-only"> for {def.label}</span>
           </label>

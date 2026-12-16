@@ -79,14 +79,15 @@ describe("member profiles", () => {
     ).rejects.toThrow(/row-level security/);
     await expect(saveMyProfile(a, otherGroup, profile, "r")).rejects.toThrow(/row-level security/);
     await saveMyProfile(a, groupId, profile, "r");
-    const updated = await asApp(b, (tx) => tx`UPDATE member_profiles SET target_locality = 'x' WHERE user_id = ${a}`);
+    const updated = await asApp(b, (tx) => tx`UPDATE member_profiles SET intended_use = 'other' WHERE user_id = ${a}`);
     expect(updated.count).toBe(0);
   });
 
-  it("rejects an inverted range and unknown sharing keys at the database", async () => {
+  it("rejects an inverted range on the server and unknown sharing keys at the database", async () => {
     await expect(
       saveMyProfile(a, groupId, { ...profile, contributionMinPaise: 10n, contributionMaxPaise: 5n }, "r"),
-    ).rejects.toThrow(/check constraint/);
+    ).rejects.toThrow(/range is inverted/);
+    await expect(saveMyProfile(a, groupId, { ...profile, targetLocality: "x".repeat(121) }, "r")).rejects.toThrow(/too long/);
     await expect(
       asApp(a, (tx) => tx`INSERT INTO member_profiles (group_id, user_id, shared_fields) VALUES (${groupId}, ${a}, ${["salary"]})`),
     ).rejects.toThrow(/check constraint/);
@@ -137,4 +138,35 @@ describe("readiness checklist", () => {
 afterAll(async () => {
   await owner.end();
   await appRole.end();
+});
+
+describe("encryption of private goal details (Phase 6)", () => {
+  it("stores only ciphertext, and reads back exactly", async () => {
+    await saveMyProfile(a, groupId, profile, "t");
+    const [raw] = await owner`SELECT * FROM member_profiles WHERE user_id = ${a}`;
+    const stored = JSON.stringify(raw);
+    for (const secret of ["Kondapur", "Gachibowli", "proportion", "150000000", "4500000"]) expect(stored).not.toContain(secret);
+    expect(raw.contribution_min_enc).toMatch(/^v1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{22}$/);
+    expect(await getMyProfile(a, groupId)).toEqual(profile);
+    // The same value encrypts differently every time.
+    await saveMyProfile(a, groupId, profile, "t");
+    const [again] = await owner`SELECT contribution_min_enc FROM member_profiles WHERE user_id = ${a}`;
+    expect(again.contribution_min_enc).not.toBe(raw.contribution_min_enc);
+  });
+
+  it("refuses a value copied into another member's row or another field", async () => {
+    await saveMyProfile(a, groupId, { ...profile, sharedFields: ["contribution_range"] }, "t");
+    await saveMyProfile(b, groupId, { ...EMPTY_PROFILE, sharedFields: ["contribution_range"] }, "t");
+    // Someone with database access copies Anil's ciphertext into Bina's row, and into another field.
+    await owner`UPDATE member_profiles SET contribution_min_enc = (SELECT contribution_min_enc FROM member_profiles WHERE user_id = ${a})
+                WHERE user_id = ${b}`;
+    await expect(getMyProfile(b, groupId)).rejects.toThrow();
+    await owner`UPDATE member_profiles SET contribution_max_enc = contribution_min_enc WHERE user_id = ${a}`;
+    await expect(getMyProfile(a, groupId)).rejects.toThrow();
+  });
+
+  it("rejects anything that isn't ciphertext at the database", async () => {
+    await saveMyProfile(a, groupId, profile, "t");
+    await expect(asApp(a, (tx) => tx`UPDATE member_profiles SET target_locality_enc = 'Kondapur' WHERE user_id = ${a}`)).rejects.toThrow(/field_ciphertext/);
+  });
 });

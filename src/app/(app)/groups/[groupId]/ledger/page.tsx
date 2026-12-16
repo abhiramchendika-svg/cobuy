@@ -14,6 +14,8 @@ import { formatCalendarDate, formatDateTimeIST } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Ledger" };
 
+const PAGE = 50;
+
 const SAVED: Record<string, string> = {
   expense: "Expense added.",
   repayment: "Repayment recorded.",
@@ -29,6 +31,10 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
   const name = (id: string | null) => personName(view.people, id);
   const saved = typeof sp.saved === "string" ? SAVED[sp.saved] : undefined;
   const base = `/groups/${group.id}/ledger`;
+  // Long ledgers load 50 entries at a time; totals above always cover every entry.
+  const requested = typeof sp.show === "string" && /^\d{1,5}$/.test(sp.show) ? Number(sp.show) : PAGE;
+  const shown = Math.max(PAGE, Math.ceil(requested / PAGE) * PAGE);
+  const visible = view.items.slice(0, shown);
 
   return (
     <div className="flex flex-col gap-5">
@@ -124,8 +130,8 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
         </h2>
         {view.items.length === 0 && <p className="text-base text-ink-muted">Add your first shared expense to start the ledger.</p>}
         <ul className="flex flex-col gap-3">
-          {view.items.map(({ current: v, history }) => (
-            <li key={history[0].id}>
+          {visible.map(({ current: v, history }, i) => (
+            <li key={history[0].id} id={`entry-${i}`}>
               <Card>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className={`text-base font-semibold ${v.isVoid ? "text-ink-muted line-through" : "text-ink"}`}>{entryTitle(v, view.people)}</h3>
@@ -173,6 +179,19 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
             </li>
           ))}
         </ul>
+        {view.items.length > visible.length && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-ink-muted">
+              Showing the latest {visible.length} of {view.items.length} entries.
+            </p>
+            <Link
+              href={`${base}?show=${shown + PAGE}#entry-${visible.length}`}
+              className="inline-flex min-h-11 items-center text-base font-semibold text-brand underline underline-offset-4"
+            >
+              Show {Math.min(PAGE, view.items.length - visible.length)} older entries
+            </Link>
+          </div>
+        )}
       </section>
       <PlanningToolNote />
     </div>

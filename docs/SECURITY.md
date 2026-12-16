@@ -1,4 +1,4 @@
-# Security model (Phases 1 to 5)
+# Security model (Phases 1 to 6)
 
 ## Authorization
 - The app connects as `cobuy_app`: owns nothing, `NOBYPASSRLS`, no `DELETE` on any table, no access at all
@@ -57,6 +57,22 @@
 - Audit events record the action and the entry or record id, never amounts, notes or deed references.
 - CSV export runs the same membership checks as the pages, sends `Cache-Control: private, no-store`, prefixes cells
   that start with `= + - @` (formula injection), and is audited as `ledger.export`.
+
+## Launch hardening (Phase 6)
+- Field encryption: `member_profiles` stores contribution and monthly ranges, locality and notes only as
+  AES-256-GCM ciphertext (`field_ciphertext` domain refuses anything else). The additional authenticated data is
+  table, group, member and column, so a value copied to another row or column fails to decrypt. Choice fields
+  (intended use, timeline, occupancy) stay plain. Range and length rules moved from database checks to
+  `saveMyProfile`, which enforces them on every save. Per-field sharing is still enforced by `app_group_profiles`.
+- Logging: `src/server/log.ts` keeps only allow-listed fields; `instrumentation.ts` logs uncaught errors by class,
+  SQLSTATE code, route and digest, never the message (Postgres messages can quote values).
+- Housekeeping: `app_housekeeping()` (SECURITY DEFINER) deletes only expired security data; the cron route needs
+  `CRON_SECRET`, compared in constant time, and answers 404 otherwise.
+- Rate limits added for ledger writes (120/hour), deed records (20/hour) and CSV exports (30/hour) per user.
+- Request ids from clients are accepted only if short and plain (`[A-Za-z0-9._:-]{1,80}`); otherwise replaced.
+- Review of the rest (16 Dec 2026): every server action re-checks the session and membership (public ones are
+  sign-in and invitation preview); no raw HTML, `eval` or inline styles; strict CSP with nonces; `npm audit
+  --omit=dev` reports 0 vulnerabilities; no secrets in the repository. Not done: an external penetration test.
 
 ## Authentication
 - Login and session tokens: 32 random bytes; only SHA-256 hashes are stored.

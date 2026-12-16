@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const base = {
   DATABASE_URL: "postgres://u:p@localhost:5432/db",
   RATE_LIMIT_SECRET: "x".repeat(32),
+  FIELD_ENCRYPTION_KEY: "v1:dGVzdC1vbmx5LWZpZWxkLWtleS10ZXN0LW9ubHktMDA=",
 };
 
 async function loadEnv(vars: Record<string, string>) {
@@ -55,5 +56,17 @@ describe("environment guard", () => {
     const env = await loadEnv({ NODE_ENV: "development", APP_URL: "not a url" });
     expect(() => env()).toThrow(/APP_URL/);
     expect(() => env()).not.toThrow(/xxxxxxxx/);
+  });
+
+  it("refuses the development field encryption key on a real production host", async () => {
+    const env = await loadEnv({
+      NODE_ENV: "production",
+      APP_URL: "https://cobuy.example",
+      EMAIL_TRANSPORT: "console",
+      FIELD_ENCRYPTION_KEY: "v1:ZGV2LW9ubHktZmllbGQta2V5LWRldi1vbmx5LTAwMDA=",
+    });
+    expect(() => env()).toThrow(/development key/);
+    const missing = await loadEnv({ NODE_ENV: "development", APP_URL: "http://localhost:3000", FIELD_ENCRYPTION_KEY: "" });
+    expect(() => missing()).toThrow(/FIELD_ENCRYPTION_KEY/);
   });
 });

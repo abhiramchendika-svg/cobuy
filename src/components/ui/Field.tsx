@@ -14,7 +14,7 @@ export function TextField({
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-base font-semibold text-ink">
         {label}
       </label>
@@ -27,7 +27,7 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={`min-h-11 rounded-[var(--radius-control)] border bg-paper px-3 py-2 text-base text-ink ${
+        className={`min-h-11 w-full min-w-0 rounded-[var(--radius-control)] border bg-paper px-3 py-2 text-base text-ink ${
           error ? "border-danger" : "border-line-strong"
         }`}
         {...input}
@@ -50,7 +50,7 @@ export function SelectField({
 }: { id: string; label: string; hint?: ReactNode } & Omit<ComponentProps<"select">, "id">) {
   const hintId = hint ? `${id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-base font-semibold text-ink">
         {label}
       </label>
@@ -62,7 +62,7 @@ export function SelectField({
       <select
         id={id}
         aria-describedby={hintId}
-        className="min-h-11 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3 py-2 text-base text-ink"
+        className="min-h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3 py-2 text-base text-ink"
         {...select}
       >
         {children}

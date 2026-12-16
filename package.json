@@ -16,7 +16,8 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "next build && playwright test",
     "check": "npm run lint && npm run typecheck && npm test",
-    "admin": "tsx scripts/grant-admin.ts"
+    "admin": "tsx scripts/grant-admin.ts",
+    "db:drill": "./scripts/backup-restore-drill.sh"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",

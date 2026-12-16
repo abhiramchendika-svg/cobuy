@@ -10,6 +10,7 @@ import { getGroup } from "@/server/groups";
 import { cancelEntry, LedgerError, recordEntry } from "@/server/ledger";
 import { confirmDeed, DeedError, recordDeed, withdrawDeedConfirmation } from "@/server/deed";
 import { requestId } from "@/server/request";
+import { allow, LIMITS } from "@/server/rate-limit";
 import type { FormState } from "./auth";
 
 /** Every action re-checks membership itself; the database checks it again. */
@@ -134,6 +135,9 @@ export async function recordExpenseAction(_prev: FormState, formData: FormData):
   } else errors.split = "Choose how to split it.";
 
   if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  if (!(await allow(LIMITS.ledgerPerUser, user.id))) {
+    return { status: "error", message: "You’ve made a lot of ledger changes recently. Please try again in a while." };
+  }
   try {
     await recordEntry(user.id, group.id, {
       kind: "expense",
@@ -168,6 +172,9 @@ export async function recordRepaymentAction(_prev: FormState, formData: FormData
   if (!paidTo.success) errors.paidTo = "Choose who received it.";
   else if (paidBy.success && paidBy.data === paidTo.data) errors.paidTo = "Choose someone other than the person who paid.";
   if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  if (!(await allow(LIMITS.ledgerPerUser, user.id))) {
+    return { status: "error", message: "You’ve made a lot of ledger changes recently. Please try again in a while." };
+  }
   try {
     await recordEntry(user.id, group.id, {
       kind: "repayment",
@@ -203,6 +210,9 @@ export async function cancelEntryAction(_prev: FormState, formData: FormData): P
   }
   if (formData.get("confirm") !== "on") errors.confirm = "Tick to confirm.";
   if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  if (!(await allow(LIMITS.ledgerPerUser, user.id))) {
+    return { status: "error", message: "You’ve made a lot of ledger changes recently. Please try again in a while." };
+  }
   try {
     await cancelEntry(user.id, group.id, entry.data, reason, idem);
   } catch (err) {
@@ -247,6 +257,9 @@ export async function recordDeedAction(_prev: FormState, formData: FormData): Pr
   if (!Object.keys(errors).some((k) => k.startsWith("share_")) && shares.length === 0) errors.shares = "Enter at least one person’s share.";
   if (formData.get("checked") !== "on") errors.checked = "Tick to confirm you’ve checked these against the deed.";
   if (Object.keys(errors).length) return { status: "error", message: "Check the highlighted answers.", fieldErrors: errors };
+  if (!(await allow(LIMITS.deedPerUser, user.id))) {
+    return { status: "error", message: "You’ve saved the deed shares a lot recently. Please try again in a while." };
+  }
   try {
     await recordDeed(user.id, group.id, {
       replacesId: replaces?.success ? replaces.data : null,

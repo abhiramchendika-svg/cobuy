@@ -93,6 +93,21 @@ scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co
 - Export: CSV of every version of every entry (formula-safe cells, `no-store`, audited) and a printable statement with
   totals, entries in force and the deed shares shown separately.
 
+## What Phase 6 adds (launch hardening)
+
+- Private goal details (contribution and monthly ranges, locality and notes) are encrypted by the app with
+  AES-256-GCM before they reach the database; each value is bound to its member, group and field. Key in
+  `FIELD_ENCRYPTION_KEY`, rotation documented in `docs/OPERATIONS.md`.
+- Error pages that retry the request and show a support reference instead of error details. (Buttons already show
+  their own pending state; a page-level loading screen was tried and removed because streaming it turns a 404 for
+  another group's page into a 200.)
+- Allow-list JSON logging of server errors (no messages, amounts, notes, emails or tokens), `/api/health`, and a
+  daily housekeeping job for expired sign-in links, sessions and rate-limit data.
+- Rate limits on ledger, deed and export; stricter request ids.
+- Accessibility sweep of every page at 320 px and at 200% text, plus a keyboard-only journey.
+- Long ledgers load 50 entries at a time (2,001 entries: 150 KB page, about 230 ms median at 10 concurrent users locally).
+- Backup and restore drill (`npm run db:drill`), deployment guide, operations guide and launch checklist in `docs/`.
+
 ## Requirements
 
 - Node.js 22+
@@ -131,6 +146,9 @@ MIGRATION_DATABASE_URL=... npm run admin -- revoke person@example.com
 | `RATE_LIMIT_SECRET` | yes | 32+ characters; keys the hashes of IPs and emails in rate-limit buckets |
 | `EMAIL_TRANSPORT` | yes | `console` (dev) or `file` (e2e). Both are refused on a non-localhost production URL. No real provider yet |
 | `EMAIL_OUTBOX_DIR` | with `file` | Where the e2e sender writes messages |
+| `FIELD_ENCRYPTION_KEY` | yes | `v1:<base64 of 32 bytes>`; encrypts private goal details. The development key in `.env.example` is refused in production. Losing it makes those details unreadable, backups included |
+| `FIELD_ENCRYPTION_PREVIOUS_KEYS` | after rotation | Old keys, comma-separated, read-only |
+| `CRON_SECRET` | in production | 32+ characters; Vercel Cron's bearer token for `/api/cron/housekeeping`. Unset: that route returns 404 |
 | `FLAG_*` | no | Feature flags, all default `false`. See `docs/FEATURE_FLAGS.md` |
 
 Never commit `.env.local` or real credentials. The values in `.env.example` and `scripts/db-setup-local.sh`
@@ -155,18 +173,17 @@ If Playwright cannot download browsers, set `CHROME_PATH=/usr/bin/google-chrome`
 
 ## Deployment (not done yet)
 
-Nothing has been deployed. The planned target is Vercel (`bom1`) with Postgres in Mumbai
-(`ap-south-1`). Before the first deploy: create the two roles in the managed database, run migrations with
-the owner URL, set the app URL and secrets in the host's environment, choose an email provider, and
-replace the draft notices. Backup and restore expectations are a Phase 6 deliverable.
+Nothing has been deployed. See `docs/DEPLOYMENT.md` (Vercel `bom1`, Postgres in `ap-south-1`, roles, secrets,
+checks), `docs/OPERATIONS.md` (backups, restore drill, monitoring, key rotation, incidents) and
+`docs/LAUNCH_CHECKLIST.md` (what counsel, lenders and you still need to answer, and which flags stay off).
 
 ## Known limitations
 
 - No email provider: sign-in only works locally (console or file transport).
 - Terms and privacy notice are placeholders marked "Draft for review".
 - Ledger: no receipts or file uploads (notes are text only), no recurring entries, no "due but unpaid" status for an
-  expense (an entry records money already paid), and no split by deed share. The whole ledger loads on each page,
-  which suits a pilot group's volume; add paging before groups record thousands of entries.
+  expense (an entry records money already paid), and no split by deed share. The ledger page shows 50 entries at a time,
+  but the server still reads the whole ledger to work out balances; fine for thousands of entries, revisit beyond that.
 - Deed shares can only name people who are or were in the group; other owners are covered by the "owners outside this
   group" box, without names.
 - Former members can't export "their own period" themselves yet; the plan's on-request export needs a support process.
@@ -178,7 +195,6 @@ replace the draft notices. Backup and restore expectations are a Phase 6 deliver
 - Emailed invitations need an email provider; until then owners share the link themselves.
 - Account deletion is recorded and audited but not yet carried out; erasure waits for counsel's retention rules.
 - A sole owner must make someone else an owner before leaving a group that still has members.
-- Contribution ranges are stored as plain integers in paise. Column-level encryption of member profiles is
-  planned for Phase 6 hardening; for now they rely on database encryption at rest and RLS.
-- Rate limiting is a database fixed window; adequate for the pilot, revisit under load in Phase 6.
+- Rate limiting is a database fixed window; adequate for the pilot, revisit with real traffic.
+- No error-tracking service yet; server errors go to JSON logs only.
 - Product name "Co-buy" is a placeholder.

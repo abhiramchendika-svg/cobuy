@@ -18,6 +18,9 @@ export const LIMITS = {
   scenarioPerUser: { name: "scenario-create", windowSeconds: 60 * 60, max: 30 },
   confirmationPerUser: { name: "lender-note", windowSeconds: 60 * 60, max: 30 },
   handoffPerUser: { name: "handoff-create", windowSeconds: 60 * 60, max: 20 },
+  ledgerPerUser: { name: "ledger-write", windowSeconds: 60 * 60, max: 120 },
+  deedPerUser: { name: "deed-write", windowSeconds: 60 * 60, max: 20 },
+  exportPerUser: { name: "ledger-export", windowSeconds: 60 * 60, max: 30 },
 } satisfies Record<string, Limit>;
 
 /** Returns true when the action is allowed. Keys are hashed before storage. */

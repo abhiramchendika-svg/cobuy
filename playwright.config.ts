@@ -35,6 +35,8 @@ export default defineConfig({
       RATE_LIMIT_SECRET: "e2e-only-secret-e2e-only-secret-000000",
       EMAIL_TRANSPORT: "file",
       EMAIL_OUTBOX_DIR: "tests/.outbox",
+      CRON_SECRET: "e2e-only-cron-secret-e2e-only-cron-secret",
+      FIELD_ENCRYPTION_KEY: "v1:ZTJlLW9ubHktZmllbGQta2V5LWUyZS1vbmx5LTAwMDA=",
     },
   },
 });

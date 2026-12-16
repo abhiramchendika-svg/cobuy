@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/server/auth/session";
 import { auditLedgerExport, getLedger } from "@/server/ledger";
 import { requestId } from "@/server/request";
+import { allow, LIMITS } from "@/server/rate-limit";
 import { uuidSchema } from "@/lib/validation";
 import { csvRow, LEDGER_CATEGORIES, paiseForCsv } from "@/lib/ledger";
 import { formatDateTimeIST, todayIST } from "@/lib/dates";
@@ -25,6 +26,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
   const range = { from: from && ISO_DATE.test(from) ? from : undefined, to: to && ISO_DATE.test(to) ? to : undefined };
   const view = await getLedger(user.id, groupId, range);
   if (!view) notFound();
+  if (!(await allow(LIMITS.exportPerUser, user.id))) {
+    return new Response("Too many downloads. Please try again later.", { status: 429, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } });
+  }
   await auditLedgerExport(user.id, groupId, "csv", await requestId());
 
   const name = (id: string | null) => {
