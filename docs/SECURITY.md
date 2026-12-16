@@ -1,4 +1,4 @@
-# Security model (Phases 1 to 4)
+# Security model (Phases 1 to 5)
 
 ## Authorization
 - The app connects as `cobuy_app`: owns nothing, `NOBYPASSRLS`, no `DELETE` on any table, no access at all
@@ -45,6 +45,18 @@
   its hash matches the current wording. Former members' agreements are not shown.
 - `legal_templates`: staff-only writes; members can read approved rows only, and the server returns none while
   `FLAG_LEGAL_TEMPLATES` is off.
+
+## Ledger and deed shares (Phase 5)
+- `ledger_entries`, `ledger_splits`, `deed_records`, `deed_shares`: the app role has SELECT only, under member RLS.
+  Writes go through `app_record_ledger_entry()` and `app_record_deed()` (SECURITY DEFINER), which check active
+  membership, that every person named has been in the group, split totals or share totals, dates, and that a
+  correction targets the current version in the same group. A BEFORE UPDATE trigger refuses updates even for the table
+  owner. Nobody has DELETE.
+- Idempotency: every ledger and deed write carries a key stored in `idempotency_keys`; a repeat returns the first result.
+- `deed_confirmations`: members insert or delete only their own row, only for the group's current record.
+- Audit events record the action and the entry or record id, never amounts, notes or deed references.
+- CSV export runs the same membership checks as the pages, sends `Cache-Control: private, no-store`, prefixes cells
+  that start with `= + - @` (formula injection), and is audited as `ledger.export`.
 
 ## Authentication
 - Login and session tokens: 32 random bytes; only SHA-256 hashes are stored.

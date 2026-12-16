@@ -31,6 +31,14 @@ const ACTIVITY_LABELS: Record<string, string> = {
   "coownership.update": "updated a co-ownership topic",
   "coownership.agree": "agreed to co-ownership wording",
   "coownership.withdraw": "withdrew agreement on a co-ownership topic",
+  "ledger.record": "added to the ledger",
+  "ledger.correct": "corrected a ledger entry",
+  "ledger.cancel": "cancelled a ledger entry",
+  "ledger.export": "downloaded the ledger",
+  "deed.record": "recorded the deed shares",
+  "deed.correct": "corrected the deed shares",
+  "deed.confirm": "confirmed the deed shares",
+  "deed.unconfirm": "withdrew their deed confirmation",
 };
 
 export default async function GroupPage({ params, searchParams }: PageProps<"/groups/[groupId]">) {

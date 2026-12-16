@@ -94,12 +94,16 @@ test("a member of one group cannot open another group's pages", async ({ browser
 
   const b = await browser.newPage();
   await signIn(b, "bob@example.com", "Bob");
-  for (const path of [groupUrl, ...["/leave", "/goals", "/shared", "/checklist", "/members", "/invite", "/plan", "/lenders", "/professionals", "/coownership", "/coownership/brief"].map((p) => groupUrl + p)]) {
+  for (const path of [groupUrl, ...["/leave", "/goals", "/shared", "/checklist", "/members", "/invite", "/plan", "/lenders", "/professionals", "/coownership", "/coownership/brief", "/ledger", "/ledger/new", "/ledger/repayment", "/ledger/statement", "/deed"].map((p) => groupUrl + p)]) {
     const res = await b.goto(path);
     expect(res?.status()).toBe(404);
     await expect(b.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await expect(b.getByText("Alice private")).toHaveCount(0);
   }
+  // The CSV download is a route, not a page: it must refuse with 404 and leak nothing.
+  const csv = await b.request.get(`${groupUrl}/ledger/export`);
+  expect(csv.status()).toBe(404);
+  expect(await csv.text()).not.toContain("Alice private");
   await b.goto("/groups");
   await expect(b.getByText("Alice private")).toHaveCount(0);
 });

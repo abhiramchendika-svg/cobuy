@@ -75,6 +75,24 @@ scope. This repository currently contains **Phase 1: foundation**, **Phase 2: co
   and review date. The database refuses “approved” without a reviewer, enrolment, date and document. Members see
   approved templates for their state only when `FLAG_LEGAL_TEMPLATES` is on; it is off, and no templates exist.
 
+## What Phase 5 adds
+
+- Ledger: members record shared expenses (date, what for, category, amount, who paid, how it is shared: equally
+  between chosen people or exact amounts per person, and a supporting note) and repayments between members. It shows
+  each person's total paid, their part, a balance, and one simple way to settle up. Money is never collected or moved;
+  people pay each other outside the app and record it here.
+- Append-only history: entries are never edited or deleted. A correction is a new row pointing at the one it replaces,
+  with a required reason; cancelling is a correction marked cancelled. Every version, its author and time stay visible.
+  The app role has SELECT only on ledger tables; writes go through one database function that checks membership,
+  people, split totals and the idempotency key, and writes the audit event (no amounts or notes in the audit trail).
+- Deed shares: one member enters each owner's share exactly as the registered sale deed states it (fractions or
+  percentages, stored as exact fractions), with the deed's document number, office and registration date. Shares must add up
+  to the whole property, unless the deed also names owners outside the group. The others confirm against the deed.
+  Corrections are new records; old ones are kept. Nothing in the ledger reads or changes these, and nothing derives
+  shares from spending.
+- Export: CSV of every version of every entry (formula-safe cells, `no-store`, audited) and a printable statement with
+  totals, entries in force and the deed shares shown separately.
+
 ## Requirements
 
 - Node.js 22+
@@ -146,7 +164,12 @@ replace the draft notices. Backup and restore expectations are a Phase 6 deliver
 
 - No email provider: sign-in only works locally (console or file transport).
 - Terms and privacy notice are placeholders marked "Draft for review".
-- The expense ledger and deed-based ownership records (Phase 5) are not built yet.
+- Ledger: no receipts or file uploads (notes are text only), no recurring entries, no "due but unpaid" status for an
+  expense (an entry records money already paid), and no split by deed share. The whole ledger loads on each page,
+  which suits a pilot group's volume; add paging before groups record thousands of entries.
+- Deed shares can only name people who are or were in the group; other owners are covered by the "owners outside this
+  group" box, without names.
+- Former members can't export "their own period" themselves yet; the plan's on-request export needs a support process.
 - No lawyer has reviewed any template; the co-ownership topics are prompts, not advice.
 - The partner directory is empty: nobody has been checked and listed. It stays hidden from members until approvals are recorded.
 - Stamp duty and registration figures are not provided (`FLAG_JURISDICTION_COSTS` off); members type their own estimate.
