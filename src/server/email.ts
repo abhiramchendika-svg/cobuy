@@ -34,6 +34,17 @@ class FileEmailSender implements EmailSender {
   }
 }
 
+/**
+ * Private test site only (APP_STAGE=staging): writes the message to the server log, where only
+ * people with access to the hosting account (Vercel → Logs) can read it. Nothing is sent. The log
+ * line holds the recipient's email and a live sign-in link, so this must never run for real users.
+ */
+class LogEmailSender implements EmailSender {
+  async send(message: EmailMessage): Promise<void> {
+    console.info(`[test-site email, not sent] to=${message.to} subject="${message.subject}"\n${message.text}`);
+  }
+}
+
 let override: EmailSender | undefined;
 
 /** Tests can capture outgoing email. */
@@ -51,5 +62,7 @@ export function emailSender(): EmailSender {
       if (!dir) throw new Error("EMAIL_OUTBOX_DIR is required for EMAIL_TRANSPORT=file");
       return new FileEmailSender(dir);
     }
+    case "log":
+      return new LogEmailSender();
   }
 }

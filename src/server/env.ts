@@ -12,9 +12,16 @@ const flag = z
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().url(),
+  // "transaction" when DATABASE_URL goes through a transaction-mode pooler (Supabase port 6543,
+  // PgBouncer): turns off prepared statements and keeps one connection per serverless instance.
+  DATABASE_POOLER: z.enum(["none", "transaction"]).default("none"),
   APP_URL: z.string().url(),
   RATE_LIMIT_SECRET: z.string().min(32),
-  EMAIL_TRANSPORT: z.enum(["console", "file"]).default("console"),
+  // "log" is for the private test site only: sign-in and invite emails are written to the server log
+  // (Vercel → Logs) instead of being sent. Allowed on a real host only with APP_STAGE=staging.
+  EMAIL_TRANSPORT: z.enum(["console", "file", "log"]).default("console"),
+  // "staging" marks a private test site: shows a banner and permits EMAIL_TRANSPORT=log.
+  APP_STAGE: z.enum(["local", "staging", "production"]).default("local"),
   EMAIL_OUTBOX_DIR: z.string().optional(),
   // Shared secret Vercel Cron sends as "Authorization: Bearer …". Unset: the cron route is disabled.
   CRON_SECRET: z.string().min(32).optional(),
@@ -49,8 +56,15 @@ export function env(): Env {
     if (parsed.data.FIELD_ENCRYPTION_KEY === DEV_FIELD_KEY) {
       throw new Error("FIELD_ENCRYPTION_KEY is the development key; set a real one in production");
     }
-    if (parsed.data.EMAIL_TRANSPORT === "console" || parsed.data.EMAIL_TRANSPORT === "file") {
-      throw new Error(`EMAIL_TRANSPORT=${parsed.data.EMAIL_TRANSPORT} is not allowed in production`);
+    if (parsed.data.APP_STAGE === "local") {
+      throw new Error("APP_STAGE must be staging or production on a real host");
+    }
+    const transport = parsed.data.EMAIL_TRANSPORT;
+    if (transport === "console" || transport === "file") {
+      throw new Error(`EMAIL_TRANSPORT=${transport} is not allowed in production`);
+    }
+    if (transport === "log" && parsed.data.APP_STAGE !== "staging") {
+      throw new Error("EMAIL_TRANSPORT=log is allowed only with APP_STAGE=staging");
     }
     if (parsed.data.FLAG_DEMO_SEED) {
       throw new Error("FLAG_DEMO_SEED must be false in production");

@@ -144,7 +144,9 @@ MIGRATION_DATABASE_URL=... npm run admin -- revoke person@example.com
 | `MIGRATION_DATABASE_URL` | for migrations | Schema owner connection, used only by `npm run db:migrate` |
 | `APP_URL` | yes | Public base URL for sign-in links; `https://` turns on `__Host-` secure cookies |
 | `RATE_LIMIT_SECRET` | yes | 32+ characters; keys the hashes of IPs and emails in rate-limit buckets |
-| `EMAIL_TRANSPORT` | yes | `console` (dev) or `file` (e2e). Both are refused on a non-localhost production URL. No real provider yet |
+| `EMAIL_TRANSPORT` | yes | `console` (dev), `file` (e2e) or `log` (private test site only, needs `APP_STAGE=staging`). `console` and `file` are refused on a non-localhost production URL. No real provider yet |
+| `APP_STAGE` | on a real host | `local` (default), `staging` (test-site banner, allows `log` email) or `production` |
+| `DATABASE_POOLER` | no | `transaction` when `DATABASE_URL` is a transaction-mode pooler such as Supabase port 6543 |
 | `EMAIL_OUTBOX_DIR` | with `file` | Where the e2e sender writes messages |
 | `FIELD_ENCRYPTION_KEY` | yes | `v1:<base64 of 32 bytes>`; encrypts private goal details. The development key in `.env.example` is refused in production. Losing it makes those details unreadable, backups included |
 | `FIELD_ENCRYPTION_PREVIOUS_KEYS` | after rotation | Old keys, comma-separated, read-only |

@@ -9,8 +9,10 @@ const globalForDb = globalThis as unknown as { __cobuySql?: postgres.Sql };
 /** The app-role connection pool. The app role cannot bypass row-level security. */
 export function sql(): postgres.Sql {
   if (!globalForDb.__cobuySql) {
+    const pooled = env().DATABASE_POOLER === "transaction";
     globalForDb.__cobuySql = postgres(env().DATABASE_URL, {
-      max: 10,
+      max: pooled ? 1 : 10,
+      prepare: !pooled,
       idle_timeout: 20,
       onnotice: () => {},
       // Never let the driver print query parameters in errors or debug output.

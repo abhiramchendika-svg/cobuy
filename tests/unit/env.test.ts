@@ -18,10 +18,21 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("environment guard", () => {
   it("refuses development email transports on a real production host", async () => {
-    const env = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", EMAIL_TRANSPORT: "console" });
+    const env = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", APP_STAGE: "production", EMAIL_TRANSPORT: "console" });
     expect(() => env()).toThrow(/not allowed in production/);
-    const env2 = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", EMAIL_TRANSPORT: "file" });
+    const env2 = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", APP_STAGE: "production", EMAIL_TRANSPORT: "file" });
     expect(() => env2()).toThrow(/not allowed in production/);
+  });
+
+  it("allows log email only on a staging host", async () => {
+    const staging = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", APP_STAGE: "staging", EMAIL_TRANSPORT: "log" });
+    expect(staging().EMAIL_TRANSPORT).toBe("log");
+    const prod = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", APP_STAGE: "production", EMAIL_TRANSPORT: "log" });
+    expect(() => prod()).toThrow(/only with APP_STAGE=staging/);
+    const unset = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", EMAIL_TRANSPORT: "log" });
+    expect(() => unset()).toThrow(/APP_STAGE/);
+    const console_ = await loadEnv({ NODE_ENV: "production", APP_URL: "https://cobuy.example", APP_STAGE: "staging", EMAIL_TRANSPORT: "console" });
+    expect(() => console_()).toThrow(/not allowed in production/);
   });
 
   it("refuses demo data on a real production host", async () => {

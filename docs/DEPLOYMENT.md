@@ -68,6 +68,19 @@ Never set `MIGRATION_DATABASE_URL` on the web app. The app refuses the developme
    `MIGRATION_DATABASE_URL=… npm run admin -- grant you@example.com "pilot staff"`.
 6. Run the backup and restore drill against a copy (see `OPERATIONS.md`) before inviting anyone.
 
+## Private test site (staging)
+
+A staging deployment lets the team click through the app before launch. It is not a launch.
+
+- Vercel project with **Deployment Protection** on (Vercel Authentication), so only team members can open it.
+- Its own database (Supabase, Mumbai), its own keys. Never reuse staging keys in production.
+- `APP_STAGE=staging` shows a "Private test site" banner on every page.
+- `EMAIL_TRANSPORT=log` writes sign-in and invite emails to Vercel → Logs instead of sending them. The log
+  line holds the recipient's email and a live sign-in link, so only test accounts should be used, and the
+  production site must use a real provider (the app refuses `log` unless `APP_STAGE=staging`).
+- With Supabase's transaction pooler (port 6543), set `DATABASE_POOLER=transaction`. Supabase's direct
+  connection is IPv6-only, which Vercel functions can't reach.
+
 ## 6. Rolling back
 
 The app is stateless: redeploy the previous Vercel deployment ("Promote to Production"). Migrations are

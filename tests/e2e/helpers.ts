@@ -39,6 +39,8 @@ export async function latestLinkFor(email: string): Promise<string> {
 export async function expectAccessible(page: Page) {
   // Wait for stylesheets so contrast is measured on the final rendering.
   await page.waitForLoadState("load");
+  // After a client-side navigation Next.js sets the new <title> a moment after the content appears.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
