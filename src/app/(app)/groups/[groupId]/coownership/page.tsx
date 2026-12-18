@@ -48,7 +48,7 @@ export default async function CoownershipPage({ params, searchParams }: PageProp
         you discussed; your lawyer turns it into documents, if you need them.
       </Notice>
       <Card>
-        <h2 className="text-lg font-semibold text-ink">Taking this to a lawyer</h2>
+        <h2 className="text-lg font-bold text-ink">Taking this to a lawyer</h2>
         <p className="mt-1 text-base text-ink-muted">
           A printable summary of these topics, to share with the lawyer you choose. It has no signature lines and isn’t meant
           to be signed.
@@ -83,7 +83,7 @@ export default async function CoownershipPage({ params, searchParams }: PageProp
         <Card key={t.key}>
           <div id={`topic-${t.key}`} className="flex scroll-mt-6 flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-semibold text-ink">{t.title}</h2>
+              <h2 className="text-lg font-bold text-ink">{t.title}</h2>
               <span className="text-sm font-medium text-ink-muted">{TOPIC_STATUS[t.status]}</span>
             </div>
             <ul className="list-disc pl-5 text-base leading-7 text-ink">

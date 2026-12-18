@@ -34,7 +34,7 @@ The Phase 0 gate for launch is items 1, 8 and 10 answered, with no open critical
 
 ## C. Product decisions still open
 
-- [ ] Product name ("Co-buy" is a placeholder).
+- [x] Product name: CoNest (chosen 18 Dec 2026). Check trademark availability before launch.
 - [ ] Email provider for sign-in links (none chosen; sign-in can't work in production without one).
 - [ ] Privacy and grievance contact shown in the privacy notice.
 - [ ] Who is staff for the pilot (granted only with `npm run admin`).

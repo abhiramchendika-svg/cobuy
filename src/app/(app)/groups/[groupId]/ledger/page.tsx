@@ -56,7 +56,7 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
       </div>
 
       <Card>
-        <h2 className="text-lg font-semibold text-ink">Who owes whom</h2>
+        <h2 className="text-lg font-bold text-ink">Who owes whom</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Worked out from the entries below. It says nothing about who owns what share of the home; that comes only from
           your <Link href={`/groups/${group.id}/deed`} className="underline underline-offset-4">sale deed</Link>.
@@ -108,7 +108,7 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
       </Card>
 
       <Card>
-        <h2 className="text-lg font-semibold text-ink">Download or print</h2>
+        <h2 className="text-lg font-bold text-ink">Download or print</h2>
         <p className="mt-1 text-sm text-ink-muted">Every entry, including corrections and cancellations, for your records or your accountant.</p>
         <ul className="mt-2 flex flex-col gap-1 text-base">
           <li>
@@ -125,7 +125,7 @@ export default async function LedgerPage({ params, searchParams }: PageProps<"/g
       </Card>
 
       <section aria-labelledby="entries-heading" className="flex flex-col gap-3">
-        <h2 id="entries-heading" className="text-lg font-semibold text-ink">
+        <h2 id="entries-heading" className="text-lg font-bold text-ink">
           Entries
         </h2>
         {view.items.length === 0 && <p className="text-base text-ink-muted">Add your first shared expense to start the ledger.</p>}

@@ -72,7 +72,7 @@ export default async function StatementPage({ params, searchParams }: PageProps<
       </header>
 
       <section aria-labelledby="totals">
-        <h2 id="totals" className="text-lg font-semibold text-ink">Totals</h2>
+        <h2 id="totals" className="text-lg font-bold text-ink">Totals</h2>
         <p className="mt-1 text-base text-ink">
           Shared expenses {formatPaise(view.totals.expenses)} · repayments between members {formatPaise(view.totals.repayments)}
         </p>
@@ -104,7 +104,7 @@ export default async function StatementPage({ params, searchParams }: PageProps<
       </section>
 
       <section aria-labelledby="entries">
-        <h2 id="entries" className="text-lg font-semibold text-ink">Entries in force</h2>
+        <h2 id="entries" className="text-lg font-bold text-ink">Entries in force</h2>
         {inForce.length === 0 ? (
           <p className="mt-1 text-base">No entries for these dates.</p>
         ) : (
@@ -151,7 +151,7 @@ export default async function StatementPage({ params, searchParams }: PageProps<
       </section>
 
       <section aria-labelledby="deed" className="border-t border-line pt-4">
-        <h2 id="deed" className="text-lg font-semibold text-ink">Ownership shares (from the sale deed)</h2>
+        <h2 id="deed" className="text-lg font-bold text-ink">Ownership shares (from the sale deed)</h2>
         {deed.current ? (
           <>
             <p className="mt-1 text-sm text-ink-muted">

@@ -73,7 +73,7 @@ export default async function LawyerBriefPage({ params }: PageProps<"/groups/[gr
         const agreedBy = t.agreements.filter((a) => a.current).map((a) => a.name ?? "A member");
         return (
           <section key={t.key} className="flex break-inside-avoid flex-col gap-2 border-t border-line pt-4">
-            <h2 className="text-lg font-semibold text-ink">{t.title}</h2>
+            <h2 className="text-lg font-bold text-ink">{t.title}</h2>
             <p className="text-sm text-ink-muted">
               Status: {TOPIC_STATUS[t.status]}
               {t.ownerName ? ` · followed up by ${t.ownerName}` : ""}
@@ -112,7 +112,7 @@ export default async function LawyerBriefPage({ params }: PageProps<"/groups/[gr
 
       {confirmations.length > 0 && (
         <section className="flex break-inside-avoid flex-col gap-2 border-t border-line pt-4">
-          <h2 className="text-lg font-semibold text-ink">What lenders have told us</h2>
+          <h2 className="text-lg font-bold text-ink">What lenders have told us</h2>
           <ul className="flex flex-col gap-2 text-base leading-7 text-ink">
             {confirmations.map((c) => (
               <li key={c.id}>

@@ -38,7 +38,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       )}
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Profile</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Profile</h2>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-base sm:grid-cols-[10rem_1fr]">
           <dt className="text-ink-muted">Name</dt>
           <dd className="text-ink">{user.displayName}</dd>
@@ -48,7 +48,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Your consents</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Your consents</h2>
         <ul className="divide-y divide-line">
           {consents.map((c, i) => (
             <li key={i} className="flex flex-col gap-1 py-3">
@@ -63,7 +63,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Security</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Security</h2>
         <p className="mb-3 text-base leading-7 text-ink-muted">
           Signed in somewhere you don’t recognise? Sign out on every device, then sign in again here.
         </p>
@@ -79,7 +79,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
       {!user.deletionRequestedAt && (
         <Card>
-          <h2 className="mb-3 text-lg font-semibold text-ink">Delete account</h2>
+          <h2 className="mb-3 text-lg font-bold text-ink">Delete account</h2>
           <p className="mb-3 text-base leading-7 text-ink-muted">
             Ask us to delete your account and personal information. Some group records may need to be kept for a period;
             we’ll tell you which before anything is erased.

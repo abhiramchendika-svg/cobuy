@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { env } from "@/server/env";
 
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+
 export const metadata: Metadata = {
-  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-  description: "Plan a home purchase together with people you already trust.",
+  title: { default: `${APP_NAME} · ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
+  description: "Plan a home purchase together with family and friends: shared scenarios, private goals, a joint ledger and lender and lawyer checklists.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f5c55",
+  themeColor: "#0a0f1f",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -22,11 +25,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   await headers();
   const isTestSite = env().APP_STAGE === "staging";
   return (
-    <html lang="en-IN">
-      <body className="min-h-dvh">
+    <html lang="en-IN" className={jakarta.variable}>
+      <body className="min-h-dvh antialiased">
         {isTestSite ? (
-          <p role="note" className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
-            Private test site. Don&apos;t enter real personal or financial details. Sign-in links are not emailed.
+          <p role="note" className="bg-night px-4 py-1.5 text-center text-xs font-medium text-night-muted print:hidden">
+            <span className="mr-2 inline-block rounded-full bg-mint/15 px-2 py-0.5 font-semibold text-mint">Test site</span>
+            Don&apos;t enter real personal or financial details. Sign-in links are not emailed.
           </p>
         ) : null}
         {children}

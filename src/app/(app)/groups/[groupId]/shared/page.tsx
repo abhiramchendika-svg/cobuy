@@ -50,7 +50,7 @@ export default async function SharedPage({ params }: PageProps<"/groups/[groupId
         const name = p.displayName ?? "Member";
         return (
           <Card key={p.userId}>
-            <h2 className="mb-3 text-lg font-semibold text-ink">
+            <h2 className="mb-3 text-lg font-bold text-ink">
               {name}
               {p.isYou && <span className="font-normal text-ink-muted"> (you)</span>}
             </h2>

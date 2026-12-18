@@ -1,4 +1,4 @@
-# Co-buy (working name)
+# CoNest
 
 A private planning workspace for people who already trust each other and are exploring a joint home
 purchase in India. Pilot market: Hyderabad, Telangana.
@@ -199,4 +199,4 @@ checks), `docs/OPERATIONS.md` (backups, restore drill, monitoring, key rotation,
 - A sole owner must make someone else an owner before leaving a group that still has members.
 - Rate limiting is a database fixed window; adequate for the pilot, revisit with real traffic.
 - No error-tracking service yet; server errors go to JSON logs only.
-- Product name "Co-buy" is a placeholder.
+- Product name: CoNest (chosen 18 Dec 2026).

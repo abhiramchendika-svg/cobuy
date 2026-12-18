@@ -1,40 +1,51 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Calm, high-contrast, no decorative gradients.
- * Every text/background pair below meets WCAG 2.2 AA (4.5:1) or better; see docs/DESIGN.md.
+ * Design tokens: CoNest. Fintech look: deep navy surfaces, one indigo brand colour, mint for highlights.
+ * Every text/background pair used for text meets WCAG 2.2 AA (4.5:1) or better; see docs/DESIGN.md.
  */
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
 
-  --color-ink: #1b2422;          /* body text, 15.6:1 on paper */
-  --color-ink-muted: #47524f;    /* secondary text, 7.9:1 on paper */
+  --color-ink: #0b1220;          /* body text, 18.9:1 on paper */
+  --color-ink-muted: #4a5568;    /* secondary text, 7.5:1 on paper, 7.0:1 on canvas */
   --color-paper: #ffffff;
-  --color-canvas: #f5f6f3;       /* page background */
-  --color-line: #c7cfcb;         /* borders (non-text) */
-  --color-line-strong: #7b8783;  /* input borders, 3.6:1 for UI components */
+  --color-canvas: #f4f6fb;       /* page background */
+  --color-line: #e3e7f0;         /* borders (non-text) */
+  --color-line-strong: #6b7588;  /* input borders, 4.7:1 for UI components */
 
-  --color-brand: #0f5c55;        /* primary actions, 7.6:1 on paper */
-  --color-brand-hover: #0a4540;
-  --color-brand-tint: #e3efed;
+  --color-brand: #4338ca;        /* primary actions, 7.9:1 on paper */
+  --color-brand-hover: #3730a3;
+  --color-brand-tint: #eef0ff;
+  --color-brand-ink: #312e81;    /* brand text on tint, 10:1 */
+
+  --color-night: #0a0f1f;        /* dark surfaces: hero, auth panel */
+  --color-night-2: #131a33;
+  --color-night-line: #26304f;
+  --color-night-muted: #aab3cc;  /* muted text on night, 9:1 */
+  --color-mint: #34d399;         /* highlights on night only, 10:1 on night */
 
   --color-info-ink: #1d4a7a;
-  --color-info-tint: #e8f0f9;
+  --color-info-tint: #ebf3fc;
   --color-warn-ink: #6b4a00;
-  --color-warn-tint: #fbf3dc;
-  --color-ok-ink: #1f5a2c;
-  --color-ok-tint: #e6f3e8;
+  --color-warn-tint: #fdf6e3;
+  --color-ok-ink: #14532d;
+  --color-ok-tint: #e7f6ec;
   --color-danger: #a1261f;       /* 6.6:1 on paper */
-  --color-danger-tint: #fbeae8;
+  --color-danger-tint: #fdeeec;
 
-  --color-focus: #1a56db;
+  --color-focus: #2563eb;
 
-  --radius-card: 0.75rem;
-  --radius-control: 0.5rem;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(11 18 32 / 0.04), 0 4px 16px -4px rgb(11 18 32 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(11 18 32 / 0.04), 0 18px 40px -12px rgb(11 18 32 / 0.18);
 }
 
 html {
   background: var(--color-canvas);
+  font-feature-settings: "cv11", "ss01";
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
@@ -52,4 +63,20 @@ html {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Figures line up in tables and summaries. */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Soft grid behind the hero and auth panel. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.glow {
+  background:
+    radial-gradient(60% 50% at 20% 0%, rgb(99 102 241 / 0.35), transparent 70%),
+    radial-gradient(40% 40% at 90% 30%, rgb(52 211 153 / 0.18), transparent 70%);
 }

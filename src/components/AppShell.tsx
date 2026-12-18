@@ -1,59 +1,65 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { APP_NAME } from "@/lib/brand";
 import { signOut } from "@/app/actions/auth";
+import { Logo } from "./Logo";
+import { SiteFooter } from "./SiteFooter";
 
-/** Shared frame: skip link, header with primary navigation, single main landmark. */
+export function SkipLink() {
+  return (
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
+    >
+      Skip to main content
+    </a>
+  );
+}
+
+const navLink = "rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink";
+
+/** Shared frame for signed-in pages and plain public pages: skip link, header, single main landmark, footer. */
 export function AppShell({ children, signedIn, admin = false }: { children: ReactNode; signedIn: boolean; admin?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
-      >
-        Skip to main content
-      </a>
-      <header className="border-b border-line bg-paper print:hidden">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href={signedIn ? "/groups" : "/"} className="text-lg font-bold text-brand">
-            {APP_NAME}
+      <SkipLink />
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link href={signedIn ? "/groups" : "/"} aria-label="CoNest home" className="rounded-lg">
+            <Logo />
           </Link>
-          {signedIn && (
-            <nav aria-label="Main" className="flex items-center gap-1 text-base">
-              <Link href="/groups" className="rounded px-3 py-2 font-medium text-ink hover:bg-canvas">
+          {signedIn ? (
+            <nav aria-label="Main" className="flex items-center gap-1">
+              <Link href="/groups" className={navLink}>
                 Groups
               </Link>
-              <Link href="/account" className="rounded px-3 py-2 font-medium text-ink hover:bg-canvas">
+              <Link href="/account" className={navLink}>
                 Account
               </Link>
               {admin && (
-                <Link href="/admin" className="rounded px-3 py-2 font-medium text-ink hover:bg-canvas">
+                <Link href="/admin" className={navLink}>
                   Staff
                 </Link>
               )}
               <form action={signOut}>
-                <button type="submit" className="rounded px-3 py-2 font-medium text-ink-muted hover:bg-canvas">
+                <button type="submit" className={navLink}>
                   Sign out
                 </button>
               </form>
             </nav>
+          ) : (
+            <Link
+              href="/sign-in"
+              className="rounded-[var(--radius-control)] bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-night-2"
+            >
+              Sign in
+            </Link>
           )}
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:py-10">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
         {children}
       </main>
-      <footer className="border-t border-line bg-paper print:hidden">
-        <div className="mx-auto flex max-w-3xl flex-wrap gap-x-5 gap-y-2 px-4 py-4 text-sm text-ink-muted">
-          <Link href="/legal/terms" className="underline underline-offset-4">
-            Terms (draft)
-          </Link>
-          <Link href="/legal/privacy" className="underline underline-offset-4">
-            Privacy notice (draft)
-          </Link>
-          <span>Times shown in IST.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

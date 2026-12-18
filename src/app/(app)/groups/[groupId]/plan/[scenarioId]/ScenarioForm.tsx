@@ -36,7 +36,7 @@ export function ScenarioForm({ groupId, scenarioId, d }: { groupId: string; scen
 
       {GROUPS.map((g) => (
         <fieldset key={g.key} className="flex min-w-0 flex-col gap-5 border-t border-line pt-5">
-          <legend className="float-left mb-1 w-full text-lg font-semibold text-ink">{g.title}</legend>
+          <legend className="float-left mb-1 w-full text-lg font-bold text-ink">{g.title}</legend>
           <p className="clear-left -mt-3 text-sm text-ink-muted">{g.lead}</p>
           {SCENARIO_INPUTS.filter((i) => i.group === g.key).map((def) => (
             <InputRow key={def.key} def={def} d={d.inputs[def.key]} errors={e} />

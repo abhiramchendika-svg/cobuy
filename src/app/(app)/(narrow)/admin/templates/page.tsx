@@ -75,7 +75,7 @@ export default async function AdminTemplates({ searchParams }: PageProps<"/admin
         ))
       )}
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Register a template</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Register a template</h2>
         <TemplateForm
           today={today}
           submitLabel="Register template"

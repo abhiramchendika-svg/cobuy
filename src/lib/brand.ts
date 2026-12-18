@@ -1,2 +1,3 @@
-/** Working name until a product name is chosen (open question in the Phase 0 plan). */
-export const APP_NAME = "Co-buy";
+/** Product name, chosen 18 Dec 2026. */
+export const APP_NAME = "CoNest";
+export const APP_TAGLINE = "Buy a home together, with clarity.";

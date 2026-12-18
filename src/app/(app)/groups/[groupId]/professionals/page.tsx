@@ -37,7 +37,7 @@ export default async function ProfessionalsPage({ params, searchParams }: PagePr
 
       {!visible ? (
         <Card>
-          <h2 className="text-lg font-semibold text-ink">The directory isn’t open yet</h2>
+          <h2 className="text-lg font-bold text-ink">The directory isn’t open yet</h2>
           <div className="mt-2 flex flex-col gap-2 text-base leading-7 text-ink">
             <p>We’re still checking professionals in {group.stateName} before listing anyone.</p>
             <p>In the meantime, choose your own. Before you rely on someone, you could check that:</p>
@@ -85,7 +85,7 @@ export default async function ProfessionalsPage({ params, searchParams }: PagePr
                 {list.map((p) => (
                   <Card key={p.id}>
                     <div className="flex flex-col gap-3">
-                      <h3 className="text-lg font-semibold text-ink">
+                      <h3 className="text-lg font-bold text-ink">
                         {p.name}
                         {p.isDemo && <span className="ml-2 rounded bg-warn-tint px-2 py-0.5 text-sm font-semibold text-warn-ink">Demo data</span>}
                       </h3>

@@ -49,7 +49,7 @@ export default async function LendersPage({ params, searchParams }: PageProps<"/
         {byLender.size === 0 && <p className="text-base text-ink-muted">No lender records yet.</p>}
         {[...byLender.entries()].map(([lender, list]) => (
           <Card key={lender}>
-            <h3 className="text-lg font-semibold text-ink">{lender}</h3>
+            <h3 className="text-lg font-bold text-ink">{lender}</h3>
             <ul className="mt-2 flex flex-col divide-y divide-line">
               {list.map((p) => (
                 <li key={p.id} className="flex flex-col gap-1 py-3">
@@ -121,7 +121,7 @@ export default async function LendersPage({ params, searchParams }: PageProps<"/
           </ul>
         )}
         <Card>
-          <h3 className="mb-3 text-lg font-semibold text-ink">Add what a lender told you</h3>
+          <h3 className="mb-3 text-lg font-bold text-ink">Add what a lender told you</h3>
           <ConfirmationForm groupId={group.id} today={todayIST()} />
         </Card>
       </section>

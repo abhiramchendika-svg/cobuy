@@ -33,7 +33,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/gro
       <EstimateNote />
       {scenarios.length === 0 ? (
         <Card>
-          <h2 className="text-lg font-semibold text-ink">No scenarios yet</h2>
+          <h2 className="text-lg font-bold text-ink">No scenarios yet</h2>
           <p className="mt-1 text-base text-ink-muted">Start with one you’re discussing now. You can add others to compare.</p>
         </Card>
       ) : (
@@ -42,7 +42,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/gro
             <li key={s.id}>
               <Card>
                 <div className="flex flex-col gap-2">
-                  <h2 className="text-lg font-semibold text-ink">
+                  <h2 className="text-lg font-bold text-ink">
                     <Link href={`/groups/${group.id}/plan/${s.id}`} className="underline underline-offset-4">
                       {s.name}
                     </Link>
@@ -71,7 +71,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/gro
         </ul>
       )}
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">New scenario</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">New scenario</h2>
         <NewScenarioForm groupId={group.id} />
       </Card>
     </div>

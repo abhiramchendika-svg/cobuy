@@ -57,7 +57,7 @@ export default async function DeedPage({ params, searchParams }: PageProps<"/gro
         </Notice>
       ) : (
         <Card>
-          <h2 className="text-lg font-semibold text-ink">As recorded from the deed</h2>
+          <h2 className="text-lg font-bold text-ink">As recorded from the deed</h2>
           <p className="mt-1 text-sm text-ink-muted">
             Deed {cur.deedReference}, registered {formatCalendarDate(cur.registeredOn)}. Entered by {cur.enteredByName} on {formatDateTimeIST(cur.enteredAt)}.
           </p>
@@ -79,7 +79,7 @@ export default async function DeedPage({ params, searchParams }: PageProps<"/gro
       )}
 
       <Card>
-        <h2 className="text-lg font-semibold text-ink">{cur ? "Correct the deed shares" : "Record the deed shares"}</h2>
+        <h2 className="text-lg font-bold text-ink">{cur ? "Correct the deed shares" : "Record the deed shares"}</h2>
         <p className="mt-1 mb-4 text-sm text-ink-muted">
           {cur
             ? "If something was copied wrongly, or a new deed changes the shares, record it again. The earlier record is kept and everyone confirms again."
@@ -103,7 +103,7 @@ export default async function DeedPage({ params, searchParams }: PageProps<"/gro
 
       {view.previous.length > 0 && (
         <Card>
-          <h2 className="text-lg font-semibold text-ink">Earlier records</h2>
+          <h2 className="text-lg font-bold text-ink">Earlier records</h2>
           <ol className="mt-2 flex flex-col gap-4">
             {view.previous.map((r) => (
               <li key={r.id}>

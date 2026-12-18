@@ -15,7 +15,7 @@ export function TextField({
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-base font-semibold text-ink">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </label>
       {hint && (
@@ -27,7 +27,7 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={`min-h-11 w-full min-w-0 rounded-[var(--radius-control)] border bg-paper px-3 py-2 text-base text-ink ${
+        className={`min-h-12 w-full min-w-0 rounded-[var(--radius-control)] border bg-paper px-3.5 py-2 text-base text-ink shadow-[inset_0_1px_2px_rgb(11_18_32/0.04)] transition-colors hover:border-ink-muted focus:border-brand ${
           error ? "border-danger" : "border-line-strong"
         }`}
         {...input}
@@ -51,7 +51,7 @@ export function SelectField({
   const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-base font-semibold text-ink">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
       </label>
       {hint && (
@@ -62,7 +62,7 @@ export function SelectField({
       <select
         id={id}
         aria-describedby={hintId}
-        className="min-h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3 py-2 text-base text-ink"
+        className="min-h-12 w-full min-w-0 rounded-[var(--radius-control)] border border-line-strong bg-paper px-3.5 py-2 text-base text-ink hover:border-ink-muted focus:border-brand"
         {...select}
       >
         {children}

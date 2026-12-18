@@ -8,7 +8,7 @@ test.beforeEach(async () => {
 test("first-run journey: sign in, accept notices, create a group, see membership", async ({ page }) => {
   await page.goto("/");
   await expectAccessible(page);
-  await page.getByRole("link", { name: "Sign in or create an account" }).click();
+  await page.getByRole("link", { name: "Start planning, free" }).click();
 
   await expectAccessible(page);
   // Invalid email shows an inline, associated error.

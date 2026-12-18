@@ -51,7 +51,7 @@ export default async function MembersPage({ params, searchParams }: PageProps<"/
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-ink">Invitations</h2>
+            <h2 className="text-lg font-bold text-ink">Invitations</h2>
             <p className="text-sm text-ink-muted">
               {pending.length === 0 ? "No invitations waiting." : `${pending.length} waiting for a reply.`}
             </p>

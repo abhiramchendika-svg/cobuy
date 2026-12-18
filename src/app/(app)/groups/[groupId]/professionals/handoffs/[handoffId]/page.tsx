@@ -56,7 +56,7 @@ export default async function HandoffPage({ params }: PageProps<"/groups/[groupI
         lead="Send this yourself, by email or message, if and when you want to. We haven’t sent anything."
       />
       <Card>
-        <h2 className="mb-2 text-lg font-semibold text-ink">Contact details</h2>
+        <h2 className="mb-2 text-lg font-bold text-ink">Contact details</h2>
         {p ? (
           <ul className="flex flex-col gap-1 text-base">
             {p.contactEmail && (
@@ -90,7 +90,7 @@ export default async function HandoffPage({ params }: PageProps<"/groups/[groupI
         )}
       </Card>
       <Card>
-        <h2 className="mb-2 text-lg font-semibold text-ink" id="summary-heading">
+        <h2 className="mb-2 text-lg font-bold text-ink" id="summary-heading">
           Your summary
         </h2>
         <pre
@@ -103,7 +103,7 @@ export default async function HandoffPage({ params }: PageProps<"/groups/[groupI
         <CopyButton text={text} label="Copy summary" />
       </Card>
       <Card>
-        <h2 className="mb-1 text-lg font-semibold text-ink">Changed your mind?</h2>
+        <h2 className="mb-1 text-lg font-bold text-ink">Changed your mind?</h2>
         <p className="mb-3 text-sm text-ink-muted">
           Withdrawing hides this page. Anything you already sent stays with {h.partnerName}; ask them to delete it if you
           want.

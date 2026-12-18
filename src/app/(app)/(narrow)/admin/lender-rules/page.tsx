@@ -61,7 +61,7 @@ export default async function AdminLenderRules({ searchParams }: PageProps<"/adm
         ))}
       </ul>
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Add a lender rule</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Add a lender rule</h2>
         <LenderRuleForm today={todayIST()} />
       </Card>
     </div>

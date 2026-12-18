@@ -45,7 +45,7 @@ export default async function ChecklistPage({ params, searchParams }: PageProps<
       )}
       {sections.map((section) => (
         <section key={section} className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold text-ink">{section}</h2>
+          <h2 className="text-lg font-bold text-ink">{section}</h2>
           {items
             .filter((i) => i.section === section)
             .map((i) => (

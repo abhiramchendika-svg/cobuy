@@ -52,7 +52,7 @@ export default async function EntryPage({ params }: PageProps<"/groups/[groupId]
         lead="Corrections never overwrite anything: the earlier version stays in the history with your reason."
       />
       <Card>
-        <h2 className="mb-4 text-lg font-semibold text-ink">Correct it</h2>
+        <h2 className="mb-4 text-lg font-bold text-ink">Correct it</h2>
         {v.kind === "expense" ? (
           <ExpenseForm
             groupId={group.id}
@@ -84,7 +84,7 @@ export default async function EntryPage({ params }: PageProps<"/groups/[groupId]
         )}
       </Card>
       <Card>
-        <h2 className="mb-4 text-lg font-semibold text-ink">Cancel it</h2>
+        <h2 className="mb-4 text-lg font-bold text-ink">Cancel it</h2>
         <CancelEntryForm groupId={group.id} entryId={v.id} idempotencyKey={newKey()} />
       </Card>
     </div>

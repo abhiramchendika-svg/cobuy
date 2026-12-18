@@ -30,7 +30,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/g
         <Notice tone="info">Only group owners can invite people. Ask an owner if you’d like someone added.</Notice>
       )}
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink">Invitations</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">Invitations</h2>
         {invitations.length === 0 ? (
           <p className="text-base text-ink-muted">No invitations yet.</p>
         ) : (

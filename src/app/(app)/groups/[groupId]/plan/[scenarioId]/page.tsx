@@ -66,7 +66,7 @@ export default async function ScenarioPage({ params, searchParams }: PageProps<"
       <EstimateNote />
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold text-ink" id="results">
+        <h2 className="mb-3 text-lg font-bold text-ink" id="results">
           Results
         </h2>
         {r.ok ? (
@@ -123,7 +123,7 @@ export default async function ScenarioPage({ params, searchParams }: PageProps<"
       </Card>
 
       <Card>
-        <h2 className="mb-1 text-lg font-semibold text-ink">Against what members have shared</h2>
+        <h2 className="mb-1 text-lg font-bold text-ink">Against what members have shared</h2>
         <p className="mb-3 text-sm text-ink-muted">
           Uses only ranges members chose to share with the group. A rough guide for discussion, not a plan anyone has agreed to.
         </p>
@@ -150,7 +150,7 @@ export default async function ScenarioPage({ params, searchParams }: PageProps<"
       </Card>
 
       <Card>
-        <h2 className="mb-1 text-lg font-semibold text-ink">Before you rely on these figures</h2>
+        <h2 className="mb-1 text-lg font-bold text-ink">Before you rely on these figures</h2>
         <ol className="list-decimal pl-5 text-base leading-7 text-ink">
           <li>Ask a lender for the rate, tenure and loan amount they would offer your group, in writing if possible.</li>
           <li>Ask who can apply together and whether every co-owner must be a co-applicant. Lenders’ rules differ.</li>
@@ -178,7 +178,7 @@ export default async function ScenarioPage({ params, searchParams }: PageProps<"
       </Card>
 
       <Card>
-        <h2 className="mb-1 text-lg font-semibold text-ink">Edit figures</h2>
+        <h2 className="mb-1 text-lg font-bold text-ink">Edit figures</h2>
         <p className="mb-4 text-sm text-ink-muted">Changes are seen by everyone in the group.</p>
         <ScenarioForm key={formKey} groupId={group.id} scenarioId={s.id} d={d} />
       </Card>

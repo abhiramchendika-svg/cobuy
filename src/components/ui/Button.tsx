@@ -8,11 +8,11 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "danger" | "quiet";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-5 py-2.5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] px-5 py-2.5 text-base font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-hover",
-  secondary: "border border-line-strong bg-paper text-ink hover:bg-canvas",
+  primary: "bg-brand text-white shadow-[0_1px_2px_rgb(67_56_202/0.3),0_8px_20px_-8px_rgb(67_56_202/0.6)] hover:bg-brand-hover hover:-translate-y-px",
+  secondary: "border border-line bg-paper text-ink shadow-[var(--shadow-card)] hover:border-line-strong hover:bg-canvas",
   danger: "bg-danger text-white hover:brightness-95",
   quiet: "text-brand underline underline-offset-4 hover:text-brand-hover px-1",
 };
