@@ -8,6 +8,7 @@ import { parseRupeesToPaise } from "@/lib/money";
 import { INTENDED_USE, OCCUPANCY, SHAREABLE_FIELD_KEYS, TIMELINE, type MemberProfile, type ShareableField } from "@/lib/profile";
 import { CHECKLIST_KEYS, CHECKLIST_STATUS, type ChecklistStatus } from "@/lib/checklist";
 import { requireUser, getCurrentUser } from "@/server/auth/session";
+import { flags } from "@/server/flags";
 import { hasRequiredConsents } from "@/server/consent";
 import {
   acceptInvitation,
@@ -44,7 +45,8 @@ export type InviteState =
 export async function createInvitationAction(_prev: InviteState, formData: FormData): Promise<InviteState> {
   const user = await requireUser();
   const groupId = groupIdFrom(formData);
-  const rawEmail = String(formData.get("email") ?? "").trim();
+  // Emailed invitations need email sign-in; while it is off, every invitation is a shareable link.
+  const rawEmail = flags().emailSignIn ? String(formData.get("email") ?? "").trim() : "";
   const email = rawEmail ? emailSchema.safeParse(rawEmail) : null;
   if (email && !email.success) {
     const message = email.error.issues[0]?.message ?? "Check the email address.";

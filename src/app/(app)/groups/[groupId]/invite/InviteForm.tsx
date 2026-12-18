@@ -7,7 +7,15 @@ import { TextField } from "@/components/ui/Field";
 import { Button, SubmitButton } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 
-export function InviteForm({ groupId, idempotencyKey }: { groupId: string; idempotencyKey: string }) {
+export function InviteForm({
+  groupId,
+  idempotencyKey,
+  allowEmail = true,
+}: {
+  groupId: string;
+  idempotencyKey: string;
+  allowEmail?: boolean;
+}) {
   const [state, action] = useActionState<InviteState, FormData>(createInvitationAction, { status: "idle" });
   const [copied, setCopied] = useState(false);
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
@@ -72,15 +80,17 @@ export function InviteForm({ groupId, idempotencyKey }: { groupId: string; idemp
       )}
       <input type="hidden" name="groupId" value={groupId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-      <TextField
-        id="email"
-        name="email"
-        type="email"
-        label="Their email address (optional)"
-        hint="If you add it, we’ll email the link and only that address can accept. Leave it blank to share the link yourself."
-        autoComplete="off"
-        error={errors.email}
-      />
+      {allowEmail && (
+        <TextField
+          id="email"
+          name="email"
+          type="email"
+          label="Their email address (optional)"
+          hint="If you add it, we’ll email the link and only that address can accept. Leave it blank to share the link yourself."
+          autoComplete="off"
+          error={errors.email}
+        />
+      )}
       <TextField
         id="label"
         name="label"

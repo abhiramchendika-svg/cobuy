@@ -8,6 +8,7 @@ import { listInvitations } from "@/server/invitations";
 import { revokeInvitationAction } from "@/app/actions/workspace";
 import { formatDateTimeIST } from "@/lib/dates";
 import { InviteForm } from "./InviteForm";
+import { flags } from "@/server/flags";
 
 export const metadata: Metadata = { title: "Invite people" };
 
@@ -24,7 +25,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/g
       {sp.revoked === "1" && <Notice tone="ok" live>Invitation cancelled. Its link no longer works.</Notice>}
       {group.role === "owner" ? (
         <Card>
-          <InviteForm groupId={group.id} idempotencyKey={randomBytes(18).toString("base64url")} />
+          <InviteForm groupId={group.id} idempotencyKey={randomBytes(18).toString("base64url")} allowEmail={flags().emailSignIn} />
         </Card>
       ) : (
         <Notice tone="info">Only group owners can invite people. Ask an owner if you’d like someone added.</Notice>

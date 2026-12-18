@@ -39,6 +39,8 @@ export interface CurrentUser {
   email: string;
   displayName: string | null;
   deletionRequestedAt: Date | null;
+  /** Signed in without an email address through "Try CoNest". */
+  isGuest: boolean;
 }
 
 /** Resolves the session cookie to a user, once per request. Returns null when signed out. */
@@ -52,8 +54,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   });
   if (!userId) return null;
   const [user] = await withUser(userId, (tx) =>
-    tx<{ id: string; email: string; display_name: string | null; deletion_requested_at: Date | null }[]>`
-      SELECT id, email, display_name, deletion_requested_at FROM users WHERE id = ${userId}`,
+    tx<{ id: string; email: string; display_name: string | null; deletion_requested_at: Date | null; is_guest: boolean }[]>`
+      SELECT id, email, display_name, deletion_requested_at, is_guest FROM users WHERE id = ${userId}`,
   );
   if (!user) return null;
   return {
@@ -61,6 +63,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: user.email,
     displayName: user.display_name,
     deletionRequestedAt: user.deletion_requested_at,
+    isGuest: user.is_guest,
   };
 });
 

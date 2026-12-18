@@ -57,10 +57,10 @@ export function JoinFlow({ notice }: { notice: readonly string[] }) {
     return (
       <div className="flex flex-col gap-4">
         <p className="text-base leading-7 text-ink">
-          You’ve been invited to a private planning group. Sign in or create an account with your email to see the invitation.
+          You’ve been invited to a private planning group. Start CoNest in this browser to see the invitation.
         </p>
         <div>
-          <ButtonLink href="/sign-in">Sign in to continue</ButtonLink>
+          <ButtonLink href="/sign-in">Continue</ButtonLink>
         </div>
         <p className="text-sm text-ink-muted">Use this same browser so we can bring you back to the invitation.</p>
       </div>

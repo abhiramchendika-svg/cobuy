@@ -6,7 +6,7 @@ import { isPlatformAdmin } from "@/server/admin";
 export default async function SignedInLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   return (
-    <AppShell signedIn admin={await isPlatformAdmin(user.id)}>
+    <AppShell signedIn guest={user.isGuest} admin={await isPlatformAdmin(user.id)}>
       {children}
     </AppShell>
   );

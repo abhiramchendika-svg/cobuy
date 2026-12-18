@@ -8,6 +8,7 @@ import { listGroupActivity, listMembers } from "@/server/groups";
 import { getChecklist } from "@/server/checklist";
 import { getMyProfile } from "@/server/profiles";
 import { listScenarios } from "@/server/scenarios";
+import { DEMO_GROUP_NAME } from "@/server/guest";
 import { formatDateTimeIST } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Group" };
@@ -80,6 +81,16 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
     <div className="flex flex-col gap-6">
       <GroupNav groupId={group.id} groupName={group.name} current="" />
       <PageHeader title={group.name} lead={`${group.city}, ${group.stateName} · Private group · ${active.length} of 6 people`} />
+      {group.name === DEMO_GROUP_NAME && (
+        <Notice tone="info" title={sp.demo === "1" ? "Welcome! This is your demo group" : "This is a demo group"}>
+          Ravi and Meera are made-up people, and every figure is an example. Click around: open a scenario, the
+          checklist or the ledger, and change anything you like. When you’re ready, create a real group from{" "}
+          <Link href="/groups" className="font-semibold underline underline-offset-4">
+            Your groups
+          </Link>
+          .
+        </Notice>
+      )}
       {sp.joined === "1" && (
         <Notice tone="ok" live>
           You’ve joined {group.name}. Your goals start private; you choose what to share.

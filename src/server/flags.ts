@@ -8,6 +8,7 @@ export type Flags = {
   legalTemplates: boolean;
   jurisdictionCosts: boolean;
   demoSeed: boolean;
+  emailSignIn: boolean;
 };
 
 let overrides: Partial<Flags> | undefined;
@@ -25,6 +26,7 @@ export function flags(): Flags {
     legalTemplates: e.FLAG_LEGAL_TEMPLATES,
     jurisdictionCosts: e.FLAG_JURISDICTION_COSTS,
     demoSeed: e.FLAG_DEMO_SEED,
+    emailSignIn: e.FLAG_EMAIL_SIGN_IN,
     ...overrides,
   };
 }

@@ -38,7 +38,7 @@ test("invite by link, sign up, join with consent", async ({ browser }) => {
 
   const guest = await freshPage(browser);
   await guest.goto(pathOf(link));
-  await expect(guest.getByRole("link", { name: "Sign in to continue" })).toBeVisible();
+  await expect(guest.getByRole("link", { name: "Continue", exact: true })).toBeVisible();
   expect(guest.url()).not.toContain("token=");
   await expectAccessible(guest);
   await signIn(guest, "ravi@example.com", "Ravi").catch(async () => {

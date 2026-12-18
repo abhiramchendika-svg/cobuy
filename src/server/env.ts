@@ -34,6 +34,8 @@ const schema = z.object({
   FLAG_LEGAL_TEMPLATES: flag,
   FLAG_JURISDICTION_COSTS: flag,
   FLAG_DEMO_SEED: flag,
+  // Email sign-in links. Off since 18 Dec 2026: visitors use guest access instead.
+  FLAG_EMAIL_SIGN_IN: flag,
 });
 
 export type Env = z.infer<typeof schema>;

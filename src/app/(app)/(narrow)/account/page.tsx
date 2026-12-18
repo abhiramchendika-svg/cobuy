@@ -42,8 +42,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-base sm:grid-cols-[10rem_1fr]">
           <dt className="text-ink-muted">Name</dt>
           <dd className="text-ink">{user.displayName}</dd>
-          <dt className="text-ink-muted">Email</dt>
-          <dd className="break-all text-ink">{user.email}</dd>
+          <dt className="text-ink-muted">{user.isGuest ? "Account" : "Email"}</dt>
+          <dd className="break-all text-ink">
+            {user.isGuest ? "Guest, no email address. It works only in this browser." : user.email}
+          </dd>
         </dl>
       </Card>
 

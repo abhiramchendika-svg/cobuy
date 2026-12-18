@@ -37,6 +37,8 @@ export default defineConfig({
       EMAIL_OUTBOX_DIR: "tests/.outbox",
       CRON_SECRET: "e2e-only-cron-secret-e2e-only-cron-secret",
       FIELD_ENCRYPTION_KEY: "v1:ZTJlLW9ubHktZmllbGQta2V5LWUyZS1vbmx5LTAwMDA=",
+      // The existing journeys sign in by email; guest.spec.ts uses /try, which works either way.
+      FLAG_EMAIL_SIGN_IN: "true",
     },
   },
 });

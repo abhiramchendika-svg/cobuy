@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductPreview } from "@/components/marketing/ProductPreview";
 import { getCurrentUser } from "@/server/auth/session";
+import { flags } from "@/server/flags";
 
 const primaryCta =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-brand px-6 text-base font-semibold text-white shadow-[0_8px_24px_-8px_rgb(99_102_241/0.8)] transition-all hover:-translate-y-px hover:bg-brand-hover";
@@ -91,6 +92,7 @@ function Icon({ d }: { d: string }) {
 
 export default async function Home() {
   if (await getCurrentUser()) redirect("/groups");
+  const signInLabel = flags().emailSignIn ? "Sign in" : "Try CoNest";
   return (
     <div className="relative flex min-h-dvh flex-col">
       <SkipLink />
@@ -110,7 +112,7 @@ export default async function Home() {
                 FAQ
               </a>
               <Link href="/sign-in" className="ml-2 rounded-[var(--radius-control)] bg-white px-4 py-2 text-night hover:bg-night-muted">
-                Sign in
+                {signInLabel}
               </Link>
             </nav>
           </div>

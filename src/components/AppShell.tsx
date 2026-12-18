@@ -18,7 +18,17 @@ export function SkipLink() {
 const navLink = "rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-ink-muted transition-colors hover:bg-canvas hover:text-ink";
 
 /** Shared frame for signed-in pages and plain public pages: skip link, header, single main landmark, footer. */
-export function AppShell({ children, signedIn, admin = false }: { children: ReactNode; signedIn: boolean; admin?: boolean }) {
+export function AppShell({
+  children,
+  signedIn,
+  admin = false,
+  guest = false,
+}: {
+  children: ReactNode;
+  signedIn: boolean;
+  admin?: boolean;
+  guest?: boolean;
+}) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
@@ -28,7 +38,10 @@ export function AppShell({ children, signedIn, admin = false }: { children: Reac
             <Logo />
           </Link>
           {signedIn ? (
-            <nav aria-label="Main" className="flex items-center gap-1">
+            <nav aria-label="Main" className="flex flex-wrap items-center gap-1">
+              {guest && (
+                <span className="mr-1 rounded-full bg-mint/20 px-2.5 py-1 text-xs font-bold text-ok-ink">Guest</span>
+              )}
               <Link href="/groups" className={navLink}>
                 Groups
               </Link>
@@ -51,7 +64,7 @@ export function AppShell({ children, signedIn, admin = false }: { children: Reac
               href="/sign-in"
               className="rounded-[var(--radius-control)] bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-night-2"
             >
-              Sign in
+              Try CoNest
             </Link>
           )}
         </div>

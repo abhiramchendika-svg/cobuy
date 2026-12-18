@@ -13,6 +13,7 @@ export const LIMITS = {
   signInPerEmail: { name: "signin-email", windowSeconds: 60 * 60, max: 5 },
   signInPerIp: { name: "signin-ip", windowSeconds: 60 * 60, max: 30 },
   verifyPerIp: { name: "verify-ip", windowSeconds: 15 * 60, max: 30 },
+  guestPerIp: { name: "guest-ip", windowSeconds: 60 * 60, max: 20 },
   createGroupPerUser: { name: "group-create", windowSeconds: 60 * 60, max: 10 },
   invitePerUser: { name: "invite-create", windowSeconds: 60 * 60, max: 20 },
   scenarioPerUser: { name: "scenario-create", windowSeconds: 60 * 60, max: 30 },
